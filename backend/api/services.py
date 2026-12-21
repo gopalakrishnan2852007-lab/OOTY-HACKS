@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from backend.intelligence.orchestrator import AutonomousIntelligenceOrchestrator
+from backend.ml.inference import DEFAULT_METADATA_PATH, DEFAULT_MODEL_PATH, IgnitionProbabilitySidecar
 from backend.simulation.config import CELL_SIZE_M, GRID_COLS, GRID_ROWS, TIMESTEP_MINUTES
 
 
@@ -120,8 +122,50 @@ def check_intelligence_availability() -> Dict[str, Any]:
     }
 
 
+_SIDECAR_LOCK = threading.Lock()
+_SIDECAR_CACHE: Dict[Tuple[str, int, int, int, int], IgnitionProbabilitySidecar] = {}
+
+
+def get_ml_sidecar(models_dir: Path = DEFAULT_MODELS_DIR) -> IgnitionProbabilitySidecar:
+    """Return a cached IgnitionProbabilitySidecar keyed by artifact/metadata fingerprint.
+
+    Avoids repeated DLL load attempts in steady state while immediately detecting
+    artifact/metadata changes (e.g. in tests or after model deployment).
+    Never raises and never eagerly imports scikit-learn/joblib.
+    """
+    resolved_dir = models_dir.resolve()
+    artifact_path = resolved_dir / MODEL_ARTIFACT_NAME
+    metadata_path = resolved_dir / MODEL_METADATA_NAME
+    a_stat = artifact_path.stat() if artifact_path.exists() and artifact_path.is_file() else None
+    m_stat = metadata_path.stat() if metadata_path.exists() and metadata_path.is_file() else None
+    cache_key = (
+        str(resolved_dir),
+        int(a_stat.st_mtime_ns) if a_stat else -1,
+        int(a_stat.st_size) if a_stat else -1,
+        int(m_stat.st_mtime_ns) if m_stat else -1,
+        int(m_stat.st_size) if m_stat else -1,
+    )
+    with _SIDECAR_LOCK:
+        cached = _SIDECAR_CACHE.get(cache_key)
+        if cached is not None:
+            return cached
+        sidecar = IgnitionProbabilitySidecar(
+            model_path=artifact_path if a_stat else (resolved_dir / DEFAULT_MODEL_PATH.name),
+            metadata_path=metadata_path if m_stat else (resolved_dir / DEFAULT_METADATA_PATH.name),
+        )
+        # Keep cache bounded
+        if len(_SIDECAR_CACHE) > 16:
+            _SIDECAR_CACHE.clear()
+        _SIDECAR_CACHE[cache_key] = sidecar
+        return sidecar
+
+
 def check_ml_availability(models_dir: Path = DEFAULT_MODELS_DIR) -> Dict[str, Any]:
-    """Report ML availability strictly from validated artifact + metadata presence."""
+    """Report ML availability strictly distinguishing artifact presence vs runtime loadability.
+
+    `available` is True ONLY when IgnitionProbabilitySidecar actually loads the
+    model artifact in the current Python runtime.
+    """
     artifact_path = models_dir / MODEL_ARTIFACT_NAME
     metadata_path = models_dir / MODEL_METADATA_NAME
     if not artifact_path.exists() or not metadata_path.exists():
@@ -129,6 +173,8 @@ def check_ml_availability(models_dir: Path = DEFAULT_MODELS_DIR) -> Dict[str, An
             "available": False,
             "status": "not_available",
             "details": {
+                "artifact_present": False,
+                "runtime_loadable": False,
                 "reason": "no_validated_model_artifact_present",
                 "is_synthetic": None,
                 "validated_on_real_wildfires": False,
@@ -144,28 +190,58 @@ def check_ml_availability(models_dir: Path = DEFAULT_MODELS_DIR) -> Dict[str, An
             raise ValueError(f"Missing metadata keys: {missing}")
         if artifact_path.stat().st_size <= 0:
             raise ValueError("Model artifact file is empty")
-        return {
-            "available": True,
-            "status": "synthetic_artifact_present",
-            "details": {
-                "model_id": str(meta["model_id"]),
-                "family": str(meta.get("family", "unknown")),
-                "is_synthetic": bool(meta.get("is_synthetic", True)),
-                "validated_on_real_wildfires": bool(meta.get("validated_on_real_wildfires", False)),
-                "feature_count": len(meta.get("feature_columns", [])),
-                "target_column": str(meta.get("target_column")),
-                "note": "Model artifact found; live inference endpoint is planned for a later phase.",
-            },
-        }
     except Exception:
         return {
             "available": False,
             "status": "invalid_artifact",
             "details": {
+                "artifact_present": bool(artifact_path.exists()),
+                "runtime_loadable": False,
                 "reason": "model_metadata_or_artifact_validation_failed",
                 "validated_on_real_wildfires": False,
             },
         }
+
+    sidecar = get_ml_sidecar(models_dir)
+    st = sidecar.ensure_loaded()
+    if st.available:
+        return {
+            "available": True,
+            "status": "ready",
+            "details": {
+                "artifact_present": True,
+                "runtime_loadable": True,
+                "model_id": st.model_id,
+                "family": st.family,
+                "is_synthetic": st.is_synthetic,
+                "validated_on_real_wildfires": st.validated_on_real_wildfires,
+                "feature_count": st.feature_count,
+                "target_column": st.target_column,
+                "reason": None,
+                "note": "Model loaded in current runtime. Synthetic-data-trained; NOT validated on real wildfires.",
+            },
+        }
+
+    return {
+        "available": False,
+        "status": "artifact_present_runtime_unavailable",
+        "details": {
+            "artifact_present": True,
+            "runtime_loadable": False,
+            "model_id": str(meta["model_id"]),
+            "family": str(meta.get("family", "unknown")),
+            "is_synthetic": bool(meta.get("is_synthetic", True)),
+            "validated_on_real_wildfires": bool(meta.get("validated_on_real_wildfires", False)),
+            "feature_count": len(meta.get("feature_columns", [])),
+            "target_column": str(meta.get("target_column")),
+            "reason": st.reason or "model_runtime_unavailable",
+            "error_type": st.error_type,
+            "note": (
+                "Artifact exists on disk, but runtime model loading failed. "
+                "Simulation continues safely in physics_only mode (p_ml=null)."
+            ),
+        },
+    }
 
 
 def run_intelligence_analysis(
@@ -176,11 +252,12 @@ def run_intelligence_analysis(
     available_teams: Optional[int] = None,
     data_root: Path = APPROVED_DATA_ROOT,
     mapping_root: Path = APPROVED_MAPPING_ROOT,
+    explicit_mapping_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Execute the existing AutonomousIntelligenceOrchestrator with safe path handling."""
     dataset_path = _resolve_within(data_root, dataset_ref, field_name="dataset_ref")
-    mapping_path: Optional[Path] = None
-    if schema_mapping_ref is not None:
+    mapping_path: Optional[Path] = explicit_mapping_path
+    if mapping_path is None and schema_mapping_ref is not None:
         mapping_path = _resolve_within(
             mapping_root, schema_mapping_ref, field_name="schema_mapping_ref"
         )

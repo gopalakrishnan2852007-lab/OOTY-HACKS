@@ -14,6 +14,7 @@ import {
   PredictionPayload,
   SimulationFrame,
 } from '../types';
+import { DerivedMlStatus, deriveMlStatus } from '../utils/mlStatus';
 
 interface PredictionRiskProps {
   mode: DataMode;
@@ -24,6 +25,7 @@ interface PredictionRiskProps {
   isConnected: boolean;
   isRetrying: boolean;
   liveState: LiveSimulationState;
+  mlStatus?: DerivedMlStatus;
   onRetryBackend: () => void;
   onOpenSettings: () => void;
   onSwitchToDemo: () => void;
@@ -52,6 +54,7 @@ export const PredictionRisk: React.FC<PredictionRiskProps> = ({
   isConnected,
   isRetrying,
   liveState,
+  mlStatus: mlStatusProp,
   onRetryBackend,
   onOpenSettings,
   onSwitchToDemo,
@@ -107,11 +110,12 @@ export const PredictionRisk: React.FC<PredictionRiskProps> = ({
     );
   }
 
-  // LIVE MODE — strict physics-only front_prediction (never displays ML probabilities when p_ml === null)
+  // LIVE MODE — derives actual p_physics and optional p_ml from WebSocket front_prediction
   if (mode === 'live') {
     const cells = frame?.cells ?? new Uint8Array(64 * 64);
     const frontCells = liveState.latestFrontCells;
     const predictedPts = predictionPayload?.predictedFireFront ?? [];
+    const effectiveMl = mlStatusProp ?? deriveMlStatus(mode, null, liveState);
 
     const handleFocus = (row: number, col: number) => {
       const pos = { row, col };
@@ -122,9 +126,15 @@ export const PredictionRisk: React.FC<PredictionRiskProps> = ({
     return (
       <div className="space-y-5">
         <DemoNotice
-          title="Physics-Based Fire-Front Probabilities Only — ML Unavailable in Live Simulation"
-          message="Live WebSocket front_prediction events emit probability_mode = physics_only with p_ml = null and p_combined = null. No trained ML ignition probabilities are displayed here."
-          tone="amber"
+          title={
+            effectiveMl.mlPredictionsProduced
+              ? `Hybrid Fire-Front Comparison (${effectiveMl.modelId ?? 'gb_regularized'}) — ${effectiveMl.mlScoredCellCount}/${effectiveMl.totalFrontCells} Cells Scored`
+              : effectiveMl.runtimeLoadable
+              ? `Runtime ML Ready (${effectiveMl.modelId ?? 'gb_regularized'}) — Awaiting Scored Frontier Cells`
+              : 'Physics-Based Fire-Front Probabilities Only — ML Unavailable'
+          }
+          message={`${effectiveMl.summaryText} ${effectiveMl.disclaimer}`}
+          tone={effectiveMl.mlPredictionsProduced ? 'blue' : 'amber'}
         />
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -160,10 +170,10 @@ export const PredictionRisk: React.FC<PredictionRiskProps> = ({
               <div className="p-4 border-b border-[#232c3d] flex items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-[#f1f5f9]">
-                    Top Physics-Based Next-Step Ignition Cells ({frontCells.length})
+                    Next-Step Ignition Frontier Cells ({frontCells.length})
                   </h3>
                   <p className="text-xs text-[#64748b] mt-0.5">
-                    Click any row to focus on the grid. p_ml is explicitly unavailable (null) in live simulation.
+                    Click any row to focus on the grid. {effectiveMl.summaryText}
                   </p>
                 </div>
               </div>
@@ -217,9 +227,13 @@ export const PredictionRisk: React.FC<PredictionRiskProps> = ({
               sectors={sectors}
               interceptionLocations={[]}
               predictedFireFront={predictedPts}
-              modelType="physics_only"
-              modelName="FireSimulator physics approximation (p_ml = null)"
-              note="Not validated on real wildfires. Live ML inference sidecar is not enabled yet."
+              modelType={effectiveMl.mlPredictionsProduced ? 'trained_ml' : 'physics_only'}
+              modelName={
+                effectiveMl.mlPredictionsProduced
+                  ? `FireSimulator + ${effectiveMl.modelId ?? 'gb_regularized'} (${effectiveMl.probabilityMode})`
+                  : `FireSimulator physics approximation (${effectiveMl.probabilityMode})`
+              }
+              note={`${effectiveMl.combinedNote} ${effectiveMl.disclaimer}`}
               sourceLabel="Live Physics"
               onFocusSector={handleFocus}
             />

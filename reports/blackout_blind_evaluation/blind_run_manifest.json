@@ -1,0 +1,67 @@
+{
+  "pipeline": "FIRELINE AI - THE BLACKOUT Phase 5 Blind Evaluation",
+  "archive_path": "scratch\\blackout_dataset\\PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip",
+  "archive_sha256": "ECC1ED79B0552878BA48B84152E3237C7B8B811C6AA6060655DC225BC7123E08",
+  "archive_member_sha256": {
+    "calibration_truth.csv": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa",
+    "checkpoints.csv": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77",
+    "core_reference/historical_transitions.csv": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744",
+    "core_reference/resources.csv": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b",
+    "core_reference/terrain.csv": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca",
+    "core_reference/weather.csv": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab",
+    "scenario_catalog.csv": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166",
+    "sensor_sources.csv": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975",
+    "thermal_packets.csv": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071",
+    "weather_packets.csv": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
+  },
+  "environment": {
+    "python_version": "3.12.10",
+    "numpy_version": "2.5.5",
+    "pandas_version": "2.3.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "chosen_methods": {
+    "state_reconstruction": "reliability_weighted_fusion (calibrated on CAL01 only)",
+    "forecast_model": "hybrid_probabilistic",
+    "hybrid_train_checkpoints_cal01": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ],
+    "containment_strategies": [
+      "no_intervention",
+      "conventional_nearest",
+      "probability_greedy",
+      "uncertainty_aware",
+      "robust_ensemble"
+    ]
+  },
+  "execution_settings": {
+    "scenarios": [
+      "BLIND01",
+      "BLIND02"
+    ],
+    "checkpoints": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ],
+    "offline": true,
+    "grid_shape": [
+      64,
+      64
+    ],
+    "units_count": 6
+  },
+  "output_files_sha256": {
+    "BLIND01_forecasts.csv": "cb811c90ef0375ac9bb080af8f4b948f114334972ec827a1c0d580802e526f45",
+    "BLIND01_containment.json": "c291a25ac93e4186eab4fe65f35ac58f4d85e11952f8fa2ddac3c4859a51b73d",
+    "BLIND02_forecasts.csv": "d6932a84032ff353293f4323eca6225ae101b350f6f5194570ef2ad8aaf9ba97",
+    "BLIND02_containment.json": "7a8b4f30a80f6224da781c21b8724a785866c9c7a5312503d602402e45951948",
+    "blind_validation_report.json": "c8c143cb0c724b0e8b743899da875d56d0208a3d1e558453918c88c9ee5ff9cd"
+  }
+}

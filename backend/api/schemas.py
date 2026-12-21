@@ -238,3 +238,30 @@ class SimulationResultResponse(BaseModel):
     step_count_executed: int
     heuristic_notes: List[str]
     disclaimer: str
+
+
+class DatasetUploadResponse(BaseModel):
+    """Structured response from POST /datasets/upload (path-redacted)."""
+
+    upload_id: str
+    original_filename: str
+    file_type: str
+    size_bytes: int
+    data_source: Literal["synthetic", "official"]
+    dataset_ref: str
+    environment_ref: Optional[str] = None
+    grid_simulation_ready: bool
+    grid_shape: Optional[List[int]] = None
+    missing_required_fields: List[str] = Field(default_factory=list)
+    validation_errors: List[str] = Field(default_factory=list)
+    warnings: List[str] = Field(default_factory=list)
+    created_at_utc: str
+    analysis: Optional[AnalyzeResponse] = None
+    ml_readiness: Dict[str, Any] = Field(default_factory=dict)
+
+
+class DatasetListResponse(BaseModel):
+    """Listing of built-in approved datasets and uploaded datasets."""
+
+    builtins: List[Dict[str, Any]] = Field(default_factory=list)
+    uploads: List[Dict[str, Any]] = Field(default_factory=list)

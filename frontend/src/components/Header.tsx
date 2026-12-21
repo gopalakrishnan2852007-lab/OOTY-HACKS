@@ -28,6 +28,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   units: 'Firefighting Units',
   performance: 'Performance Analysis',
   dataset: 'Dataset Explorer',
+  blackout: 'BLACKOUT Command Center',
 };
 
 const STATUS_META: Record<SimulationStatus, { label: string; colorClass: string }> = {

@@ -4,7 +4,8 @@ export type PageId =
   | 'prediction'
   | 'units'
   | 'performance'
-  | 'dataset';
+  | 'dataset'
+  | 'blackout';
 
 export type DataMode = 'demo' | 'live';
 
@@ -23,11 +24,17 @@ export type ConnectionState =
 export type RealEndpointKey =
   | 'health'
   | 'capabilities'
+  | 'datasets'
+  | 'datasetUpload'
   | 'analyze'
   | 'simulate'
   | 'simulationStatus'
   | 'simulationResult'
-  | 'simulationWs';
+  | 'simulationWs'
+  | 'blackoutSummary'
+  | 'blackoutCheckpoint'
+  | 'blackoutRun'
+  | 'blackoutRunStatus';
 
 export interface BackendErrorInfo {
   code:
@@ -162,6 +169,52 @@ export interface ApiAnalyzeResponse {
   disclaimer: string;
 }
 
+export interface ApiMlReadiness {
+  artifact_present: boolean;
+  runtime_loadable: boolean;
+  available: boolean;
+  status: string;
+  model_id?: string | null;
+  reason?: string | null;
+  is_synthetic?: boolean | null;
+  validated_on_real_wildfires: boolean;
+}
+
+export interface ApiDatasetUploadResponse {
+  upload_id: string;
+  original_filename: string;
+  file_type: string;
+  size_bytes: number;
+  data_source: 'synthetic' | 'official';
+  dataset_ref: string;
+  environment_ref: string | null;
+  grid_simulation_ready: boolean;
+  grid_shape: [number, number] | null;
+  missing_required_fields: string[];
+  validation_errors: string[];
+  warnings: string[];
+  created_at_utc: string;
+  analysis: ApiAnalyzeResponse | null;
+  ml_readiness: ApiMlReadiness;
+}
+
+export interface ApiDatasetListEntry {
+  dataset_ref: string;
+  environment_ref: string | null;
+  data_source: 'synthetic' | 'official';
+  grid_simulation_ready: boolean;
+  origin: 'builtin' | 'uploaded';
+  upload_id?: string;
+  original_filename?: string;
+  file_type?: string;
+  created_at_utc?: string;
+}
+
+export interface ApiDatasetListResponse {
+  builtins: ApiDatasetListEntry[];
+  uploads: ApiDatasetListEntry[];
+}
+
 export interface ApiUnitSpec {
   unit_id: string;
   row: number;
@@ -233,6 +286,18 @@ export interface ApiSimulationResultResponse {
     is_synthetic: boolean;
     validated_on_real_wildfires: boolean;
     ml_model_used: boolean;
+    ml_status?: {
+      available: boolean;
+      status: string;
+      model_id?: string | null;
+      configured_model_id?: string | null;
+      is_synthetic?: boolean;
+      validated_on_real_wildfires?: boolean;
+      reason?: string | null;
+      error_type?: string | null;
+      probability_mode?: string;
+      p_combined_enabled?: boolean;
+    };
     metric_classification: string;
     grid: {
       rows: number;
@@ -320,8 +385,12 @@ export interface WsFrontPredictionCell {
 }
 
 export interface WsFrontPredictionPayload {
-  probability_mode: 'physics_only' | string;
+  probability_mode: 'physics_only' | 'hybrid_compare' | string;
   model_id: string | null;
+  ml_available?: boolean;
+  ml_status?: string | null;
+  ml_reason?: string | null;
+  cells_scored_ml?: number;
   is_synthetic: boolean;
   top_k: number;
   cells: WsFrontPredictionCell[];
@@ -701,4 +770,141 @@ export interface NotificationItem {
   timeLabel: string;
   severity: 'info' | 'warning' | 'critical';
   read: boolean;
+}
+
+// =============================================================================
+// BLACKOUT Command Center Types
+// =============================================================================
+
+export type BlackoutScenarioId = 'CAL01' | 'BLIND01' | 'BLIND02';
+export type BlackoutCheckpoint = 18 | 30 | 42 | 54 | 66;
+export type BlackoutLayerMode =
+  | 'p_burning_now'
+  | 'p_affected_now'
+  | 'p_new_affected_30m'
+  | 'p_new_affected_60m'
+  | 'uncertainty_30m'
+  | 'uncertainty_60m';
+
+export type BlackoutStrategyId =
+  | 'no_intervention'
+  | 'conventional_nearest'
+  | 'probability_greedy'
+  | 'uncertainty_aware'
+  | 'robust_ensemble';
+
+export interface BlackoutCellForecast {
+  row: number;
+  col: number;
+  p_burning_now: number;
+  p_affected_now: number;
+  p_new_affected_30m: number;
+  p_new_affected_60m: number;
+  uncertainty_30m: number;
+  uncertainty_60m: number;
+  burnable: boolean;
+  model_id: string;
+  provenance: string;
+}
+
+export interface BlackoutUnitSpec {
+  unit_id: string;
+  start_row: number;
+  start_col: number;
+  speed_m_per_min: number;
+  speed_cells_per_step: number;
+  suppression_capacity: number;
+  cooldown_min: number;
+  cooldown_steps: number;
+}
+
+export interface BlackoutUnitAllocation {
+  unit_id: string;
+  target_row: number | null;
+  target_col: number | null;
+  utility: number;
+  expected_prevented_spread: number;
+  uncertainty_penalty: number;
+  travel_steps: number;
+  reason: string;
+}
+
+export interface BlackoutStrategyOutput {
+  expected_prevented_spread_total: number;
+  actual_outcome: number | null;
+  actual_outcome_note: string;
+  decision_stability: number;
+  cooldown_violations: number;
+  allocation_conflicts: number;
+  allocations: BlackoutUnitAllocation[];
+}
+
+export interface BlackoutJobStatus {
+  job_id: string;
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  forecast_model_id: string;
+  scenarios: string[];
+  seed: number;
+  created_at_utc: string;
+  started_at_utc: string | null;
+  completed_at_utc: string | null;
+  duration_seconds: number | null;
+  error: string | null;
+  result_summary: Record<string, unknown> | null;
+}
+
+export interface BlackoutSummaryResponse {
+  available: boolean;
+  output_dir: string;
+  message?: string;
+  scenarios: BlackoutScenarioId[];
+  checkpoints: BlackoutCheckpoint[];
+  report: {
+    status: string;
+    offline_execution: boolean;
+    total_runtime_seconds: number;
+    output_generation_seconds: number;
+    peak_traced_memory_mb: number;
+    peak_process_working_set_mb: number | null;
+    per_scenario_runtime: Record<
+      string,
+      { scenario_wall_seconds: number; per_checkpoint_seconds: Record<string, number> }
+    >;
+    forecast_validation: Record<string, Record<string, Record<string, unknown>>>;
+  } | null;
+  manifest: {
+    pipeline: string;
+    git_commit: string;
+    seed: number;
+    archive_path: string;
+    archive_sha256: string;
+    chosen_methods: Record<string, unknown>;
+    output_files_sha256: Record<string, string>;
+  } | null;
+  cal01_evaluation_metrics: Record<string, unknown> | null;
+  active_job: BlackoutJobStatus | null;
+}
+
+export interface BlackoutScenarioCheckpointResponse {
+  scenario_id: BlackoutScenarioId;
+  checkpoint_step: BlackoutCheckpoint;
+  grid: { rows: number; cols: number };
+  blind_truth_isolated: boolean;
+  actual_outcome_available: boolean;
+  provenance_counts: Record<string, number>;
+  sensor_intelligence: {
+    causal_thermal_packets: number | null;
+    causal_weather_packets: number | null;
+    weather_method: string | null;
+    unobserved_cells: number;
+    mean_uncertainty_30m: number;
+    mean_uncertainty_60m: number;
+  };
+  containment: {
+    forecast_model_id: string | null;
+    units_count: number;
+    strategies: Record<string, BlackoutStrategyOutput>;
+  };
+  units: BlackoutUnitSpec[];
+  cells: BlackoutCellForecast[];
 }

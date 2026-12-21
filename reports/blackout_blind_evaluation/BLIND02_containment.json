@@ -1,0 +1,1805 @@
+{
+  "scenario_id": "BLIND02",
+  "checkpoints": [
+    18,
+    30,
+    42,
+    54,
+    66
+  ],
+  "forecast_model_id": "hybrid_probabilistic",
+  "units_count": 6,
+  "actual_outcome_available": false,
+  "per_checkpoint": {
+    "18": {
+      "cutoff_step": 18,
+      "causal_thermal_packets": 4971,
+      "causal_weather_packets": 337,
+      "weather_method": "local_idw_with_regional_fallback",
+      "strategies": {
+        "no_intervention": {
+          "expected_prevented_spread_total": 0.0,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            }
+          ]
+        },
+        "conventional_nearest": {
+          "expected_prevented_spread_total": 2.1396829031456175,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 13,
+              "utility": 0.13323496571777801,
+              "expected_prevented_spread": 0.38044119545398175,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.282044978933922,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 5,
+              "target_col": 57,
+              "utility": 0.18909410304850882,
+              "expected_prevented_spread": 0.37385644147163305,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.7887812094883317,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 50,
+              "target_col": 2,
+              "utility": 0.12217933042493807,
+              "expected_prevented_spread": 0.3448525714813716,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.6647066339951293,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 46,
+              "target_col": 50,
+              "utility": 0.08239431371886297,
+              "expected_prevented_spread": 0.27828866704822364,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.9900934559032695,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 2,
+              "target_col": 33,
+              "utility": 0.303039427085753,
+              "expected_prevented_spread": 0.28276909524085536,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.12267799624996496,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 28,
+              "target_col": 0,
+              "utility": 0.36399718767821354,
+              "expected_prevented_spread": 0.47947493244955175,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.29411764705882354,
+              "reason": "conventional_nearest_selected"
+            }
+          ]
+        },
+        "probability_greedy": {
+          "expected_prevented_spread_total": 2.2878681969094004,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 13,
+              "utility": 0.38044119545398175,
+              "expected_prevented_spread": 0.38044119545398175,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.282044978933922,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 5,
+              "target_col": 57,
+              "utility": 0.37385644147163305,
+              "expected_prevented_spread": 0.37385644147163305,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.7887812094883317,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 50,
+              "target_col": 2,
+              "utility": 0.3448525714813716,
+              "expected_prevented_spread": 0.3448525714813716,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.6647066339951293,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 46,
+              "target_col": 50,
+              "utility": 0.27828866704822364,
+              "expected_prevented_spread": 0.27828866704822364,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.9900934559032695,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 1,
+              "target_col": 41,
+              "utility": 0.43095438900463884,
+              "expected_prevented_spread": 0.43095438900463884,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.2592308563562362,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 28,
+              "target_col": 0,
+              "utility": 0.47947493244955175,
+              "expected_prevented_spread": 0.47947493244955175,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.29411764705882354,
+              "reason": "probability_greedy_selected"
+            }
+          ]
+        },
+        "uncertainty_aware": {
+          "expected_prevented_spread_total": 2.2657846731885782,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 13,
+              "utility": 0.1972263224090691,
+              "expected_prevented_spread": 0.38044119545398175,
+              "uncertainty_penalty": 0.13193307388755576,
+              "travel_steps": 1.282044978933922,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 5,
+              "target_col": 57,
+              "utility": 0.20663972001396647,
+              "expected_prevented_spread": 0.37385644147163305,
+              "uncertainty_penalty": 0.13566547307813334,
+              "travel_steps": 0.7887812094883317,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 58,
+              "target_col": 14,
+              "utility": 0.17300934983998534,
+              "expected_prevented_spread": 0.3227690477605492,
+              "uncertainty_penalty": 0.07338216222160096,
+              "travel_steps": 1.9094383924740723,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 46,
+              "target_col": 50,
+              "utility": 0.08642695320021125,
+              "expected_prevented_spread": 0.27828866704822364,
+              "uncertainty_penalty": 0.1122579756118816,
+              "travel_steps": 1.9900934559032695,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 1,
+              "target_col": 41,
+              "utility": 0.2550977218071988,
+              "expected_prevented_spread": 0.43095438900463884,
+              "uncertainty_penalty": 0.1254874329431906,
+              "travel_steps": 1.2592308563562362,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 28,
+              "target_col": 0,
+              "utility": 0.40526679986070524,
+              "expected_prevented_spread": 0.47947493244955175,
+              "uncertainty_penalty": 0.06244342670649351,
+              "travel_steps": 0.29411764705882354,
+              "reason": "uncertainty_aware_selected"
+            }
+          ]
+        },
+        "robust_ensemble": {
+          "expected_prevented_spread_total": 0.9531578320402097,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 0.1904761904761905,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 14,
+              "utility": 0.6714521930752286,
+              "expected_prevented_spread": 0.20462050970971501,
+              "uncertainty_penalty": 0.1206327123514007,
+              "travel_steps": 1.3928520941798,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 5,
+              "target_col": 56,
+              "utility": 0.928210501930975,
+              "expected_prevented_spread": 0.12407768475240008,
+              "uncertainty_penalty": 0.2116394799436947,
+              "travel_steps": 0.8877906583803283,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 58,
+              "target_col": 11,
+              "utility": 0.6770112783794363,
+              "expected_prevented_spread": 0.11072527927081882,
+              "uncertainty_penalty": 0.17025246099179878,
+              "travel_steps": 1.5118637105135104,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 61,
+              "target_col": 58,
+              "utility": 0.6882283342193574,
+              "expected_prevented_spread": 0.10029114886074095,
+              "uncertainty_penalty": 0.1888138986767134,
+              "travel_steps": 0.38851648071345035,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 1,
+              "target_col": 32,
+              "utility": 0.8799547550479174,
+              "expected_prevented_spread": 0.19550186423049717,
+              "uncertainty_penalty": 0.17817567781995391,
+              "travel_steps": 0.0,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 30,
+              "target_col": 1,
+              "utility": 0.8986357043517961,
+              "expected_prevented_spread": 0.21794134521603753,
+              "uncertainty_penalty": 0.16615667278700347,
+              "travel_steps": 0.08659623264703409,
+              "reason": "robust_ensemble_selected"
+            }
+          ]
+        }
+      }
+    },
+    "30": {
+      "cutoff_step": 30,
+      "causal_thermal_packets": 7973,
+      "causal_weather_packets": 515,
+      "weather_method": "local_idw_with_regional_fallback",
+      "strategies": {
+        "no_intervention": {
+          "expected_prevented_spread_total": 0.0,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            }
+          ]
+        },
+        "conventional_nearest": {
+          "expected_prevented_spread_total": 1.9067337095214005,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 1,
+              "utility": 0.38106824817342455,
+              "expected_prevented_spread": 0.3828845234567997,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 24,
+              "target_col": 41,
+              "utility": 0.07448950807472625,
+              "expected_prevented_spread": 0.2758788374740976,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 3.8822051490249265,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 56,
+              "target_col": 3,
+              "utility": 0.13196978531119677,
+              "expected_prevented_spread": 0.28190608613497875,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.8736818722662727,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 46,
+              "target_col": 51,
+              "utility": 0.09357053773582685,
+              "expected_prevented_spread": 0.3158001390731809,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.9308652046684813,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 19,
+              "target_col": 32,
+              "utility": 0.12293799137562071,
+              "expected_prevented_spread": 0.27495912235468706,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 2.9166666666666665,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 37,
+              "target_col": 5,
+              "utility": 0.18616442883061218,
+              "expected_prevented_spread": 0.3753050010276566,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.6554197425724089,
+              "reason": "conventional_nearest_selected"
+            }
+          ]
+        },
+        "probability_greedy": {
+          "expected_prevented_spread_total": 1.9541062197380477,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 1,
+              "utility": 0.3828845234567997,
+              "expected_prevented_spread": 0.3828845234567997,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 24,
+              "target_col": 41,
+              "utility": 0.2758788374740976,
+              "expected_prevented_spread": 0.2758788374740976,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 3.8822051490249265,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 56,
+              "target_col": 3,
+              "utility": 0.28190608613497875,
+              "expected_prevented_spread": 0.28190608613497875,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.8736818722662727,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 35,
+              "target_col": 51,
+              "utility": 0.3337251113221862,
+              "expected_prevented_spread": 0.3337251113221862,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 2.8963092423455636,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 19,
+              "target_col": 30,
+              "utility": 0.30440666032232877,
+              "expected_prevented_spread": 0.30440666032232877,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 2.9341621957571333,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 37,
+              "target_col": 5,
+              "utility": 0.3753050010276566,
+              "expected_prevented_spread": 0.3753050010276566,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.6554197425724089,
+              "reason": "probability_greedy_selected"
+            }
+          ]
+        },
+        "uncertainty_aware": {
+          "expected_prevented_spread_total": 1.9150602758838315,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 1,
+              "utility": 0.21739776316012793,
+              "expected_prevented_spread": 0.3828845234567997,
+              "uncertainty_penalty": 0.16548676029667175,
+              "travel_steps": 0.0,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 24,
+              "target_col": 41,
+              "utility": 0.03812397439660864,
+              "expected_prevented_spread": 0.2758788374740976,
+              "uncertainty_penalty": 0.08246665711649186,
+              "travel_steps": 3.8822051490249265,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 56,
+              "target_col": 3,
+              "utility": 0.12230720190975397,
+              "expected_prevented_spread": 0.28190608613497875,
+              "uncertainty_penalty": 0.12465160933457389,
+              "travel_steps": 0.8736818722662727,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 62,
+              "target_col": 43,
+              "utility": 0.14815009888140498,
+              "expected_prevented_spread": 0.3241267054356119,
+              "uncertainty_penalty": 0.10187666897620379,
+              "travel_steps": 1.8524984394500787,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 19,
+              "target_col": 32,
+              "utility": 0.07936862574573089,
+              "expected_prevented_spread": 0.27495912235468706,
+              "uncertainty_penalty": 0.07892382994228947,
+              "travel_steps": 2.9166666666666665,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 37,
+              "target_col": 5,
+              "utility": 0.20028012276122964,
+              "expected_prevented_spread": 0.3753050010276566,
+              "uncertainty_penalty": 0.14880808856353067,
+              "travel_steps": 0.6554197425724089,
+              "reason": "uncertainty_aware_selected"
+            }
+          ]
+        },
+        "robust_ensemble": {
+          "expected_prevented_spread_total": 1.035612071342264,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 0.09523809523809523,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 1,
+              "target_col": 2,
+              "utility": 0.7883678401474946,
+              "expected_prevented_spread": 0.20273684823442015,
+              "uncertainty_penalty": 0.14465607363337338,
+              "travel_steps": 0.08178533083330998,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 14,
+              "target_col": 58,
+              "utility": 0.470843581490411,
+              "expected_prevented_spread": 0.1070007885404724,
+              "uncertainty_penalty": 0.12570847389079537,
+              "travel_steps": 1.6707585934148133,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 54,
+              "target_col": 13,
+              "utility": 0.5267775516072826,
+              "expected_prevented_spread": 0.15564881311437959,
+              "uncertainty_penalty": 0.1511372450314777,
+              "travel_steps": 2.044484042977414,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 47,
+              "target_col": 52,
+              "utility": 0.6454146969953369,
+              "expected_prevented_spread": 0.14737889879515997,
+              "uncertainty_penalty": 0.13572855375622972,
+              "travel_steps": 1.79164878389476,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 18,
+              "target_col": 31,
+              "utility": 0.44181941540579955,
+              "expected_prevented_spread": 0.08050887149507742,
+              "uncertainty_penalty": 0.10216673075373603,
+              "travel_steps": 2.7546260628866577,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 36,
+              "target_col": 4,
+              "utility": 0.7391286801872436,
+              "expected_prevented_spread": 0.3423378511627545,
+              "uncertainty_penalty": 0.10663981163928675,
+              "travel_steps": 0.4890416764108683,
+              "reason": "robust_ensemble_selected"
+            }
+          ]
+        }
+      }
+    },
+    "42": {
+      "cutoff_step": 42,
+      "causal_thermal_packets": 10727,
+      "causal_weather_packets": 689,
+      "weather_method": "local_idw_with_regional_fallback",
+      "strategies": {
+        "no_intervention": {
+          "expected_prevented_spread_total": 0.0,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            }
+          ]
+        },
+        "conventional_nearest": {
+          "expected_prevented_spread_total": 1.9998241405708952,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 3,
+              "target_col": 5,
+              "utility": 0.300758939496356,
+              "expected_prevented_spread": 0.5176465951431403,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.4812168772050334,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 10,
+              "target_col": 54,
+              "utility": 0.12286378032048309,
+              "expected_prevented_spread": 0.2743086106772782,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.4942030058842137,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 60,
+              "target_col": 32,
+              "utility": 0.07673226634587679,
+              "expected_prevented_spread": 0.25943299888034166,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 4.377188194282342,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 54,
+              "target_col": 60,
+              "utility": 0.11096381838420513,
+              "expected_prevented_spread": 0.23077333698880428,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.7986832980505139,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 9,
+              "target_col": 27,
+              "utility": 0.17435782588946663,
+              "expected_prevented_spread": 0.3292047907754443,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.4659383568311668,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 30,
+              "target_col": 6,
+              "utility": 0.1875662294256155,
+              "expected_prevented_spread": 0.38845780810588637,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.5675947435690305,
+              "reason": "conventional_nearest_selected"
+            }
+          ]
+        },
+        "probability_greedy": {
+          "expected_prevented_spread_total": 2.056756796723897,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 3,
+              "target_col": 5,
+              "utility": 0.5176465951431403,
+              "expected_prevented_spread": 0.5176465951431403,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.4812168772050334,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 10,
+              "target_col": 54,
+              "utility": 0.2743086106772782,
+              "expected_prevented_spread": 0.2743086106772782,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.4942030058842137,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 60,
+              "target_col": 32,
+              "utility": 0.25943299888034166,
+              "expected_prevented_spread": 0.25943299888034166,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 4.377188194282342,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 33,
+              "target_col": 43,
+              "utility": 0.2877059931418065,
+              "expected_prevented_spread": 0.2877059931418065,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 3.455551275463989,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 9,
+              "target_col": 27,
+              "utility": 0.3292047907754443,
+              "expected_prevented_spread": 0.3292047907754443,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.4659383568311668,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 30,
+              "target_col": 6,
+              "utility": 0.38845780810588637,
+              "expected_prevented_spread": 0.38845780810588637,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.5675947435690305,
+              "reason": "probability_greedy_selected"
+            }
+          ]
+        },
+        "uncertainty_aware": {
+          "expected_prevented_spread_total": 1.9998241405708952,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 3,
+              "target_col": 5,
+              "utility": 0.35291891140791,
+              "expected_prevented_spread": 0.5176465951431403,
+              "uncertainty_penalty": 0.14547900864702895,
+              "travel_steps": 0.4812168772050334,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 10,
+              "target_col": 54,
+              "utility": 0.09293883441082397,
+              "expected_prevented_spread": 0.2743086106772782,
+              "uncertainty_penalty": 0.12160165603108566,
+              "travel_steps": 1.4942030058842137,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 60,
+              "target_col": 32,
+              "utility": 0.012251813967081415,
+              "expected_prevented_spread": 0.25943299888034166,
+              "uncertainty_penalty": 0.07209365714196658,
+              "travel_steps": 4.377188194282342,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 54,
+              "target_col": 60,
+              "utility": 0.08821200959671036,
+              "expected_prevented_spread": 0.23077333698880428,
+              "uncertainty_penalty": 0.11061399547007336,
+              "travel_steps": 0.7986832980505139,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 9,
+              "target_col": 27,
+              "utility": 0.18898846181064208,
+              "expected_prevented_spread": 0.3292047907754443,
+              "uncertainty_penalty": 0.08157879469155553,
+              "travel_steps": 1.4659383568311668,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 30,
+              "target_col": 6,
+              "utility": 0.2615706354550628,
+              "expected_prevented_spread": 0.38845780810588637,
+              "uncertainty_penalty": 0.10418338290806234,
+              "travel_steps": 0.5675947435690305,
+              "reason": "uncertainty_aware_selected"
+            }
+          ]
+        },
+        "robust_ensemble": {
+          "expected_prevented_spread_total": 1.1631299789700082,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 0.11904761904761904,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 4,
+              "target_col": 5,
+              "utility": 0.8055216302527561,
+              "expected_prevented_spread": 0.3773642491042526,
+              "uncertainty_penalty": 0.09937636216685954,
+              "travel_steps": 0.5447915819369832,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 11,
+              "target_col": 53,
+              "utility": 0.5633998098411706,
+              "expected_prevented_spread": 0.09472356287130516,
+              "uncertainty_penalty": 0.12707089089176354,
+              "travel_steps": 1.6707585934148133,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 58,
+              "target_col": 11,
+              "utility": 0.5493463083463542,
+              "expected_prevented_spread": 0.13790948811416945,
+              "uncertainty_penalty": 0.1675586366214453,
+              "travel_steps": 1.5118637105135104,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 55,
+              "target_col": 61,
+              "utility": 0.8906470970331446,
+              "expected_prevented_spread": 0.1484399116297663,
+              "uncertainty_penalty": 0.21327029933636918,
+              "travel_steps": 0.6746211251235321,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 5,
+              "target_col": 34,
+              "utility": 0.7413254597710415,
+              "expected_prevented_spread": 0.18052695590192275,
+              "uncertainty_penalty": 0.18842566285610754,
+              "travel_steps": 0.6475274678557507,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 31,
+              "target_col": 6,
+              "utility": 1.0391227676598216,
+              "expected_prevented_spread": 0.22416581134859212,
+              "uncertainty_penalty": 0.22305032134680475,
+              "travel_steps": 0.5391485329762611,
+              "reason": "robust_ensemble_selected"
+            }
+          ]
+        }
+      }
+    },
+    "54": {
+      "cutoff_step": 54,
+      "causal_thermal_packets": 13867,
+      "causal_weather_packets": 892,
+      "weather_method": "local_idw_with_regional_fallback",
+      "strategies": {
+        "no_intervention": {
+          "expected_prevented_spread_total": 0.0,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            }
+          ]
+        },
+        "conventional_nearest": {
+          "expected_prevented_spread_total": 1.7625599649398735,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 4,
+              "target_col": 9,
+              "utility": 0.13640373363130068,
+              "expected_prevented_spread": 0.3364622820998922,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.9276508668662338,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 5,
+              "target_col": 61,
+              "utility": 0.1542321068685987,
+              "expected_prevented_spread": 0.28790520726088,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.48564560089181297,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 53,
+              "target_col": 8,
+              "utility": 0.08834081996995499,
+              "expected_prevented_spread": 0.2336470830933175,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.6151783535522424,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 59,
+              "target_col": 47,
+              "utility": 0.08811536887332663,
+              "expected_prevented_spread": 0.2509560673384155,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.4992422502470641,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 2,
+              "target_col": 31,
+              "utility": 0.3390097059395446,
+              "expected_prevented_spread": 0.3005492466292944,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.12267799624996496,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 25,
+              "target_col": 4,
+              "utility": 0.18246049282223184,
+              "expected_prevented_spread": 0.353040078518074,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.772030323329241,
+              "reason": "conventional_nearest_selected"
+            }
+          ]
+        },
+        "probability_greedy": {
+          "expected_prevented_spread_total": 1.989604990612976,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 12,
+              "target_col": 12,
+              "utility": 0.36749738661777515,
+              "expected_prevented_spread": 0.36749738661777515,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.71895141649746,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 10,
+              "target_col": 53,
+              "utility": 0.3935249611754007,
+              "expected_prevented_spread": 0.3935249611754007,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.5802669529663689,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 53,
+              "target_col": 8,
+              "utility": 0.2336470830933175,
+              "expected_prevented_spread": 0.2336470830933175,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.6151783535522424,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 41,
+              "target_col": 48,
+              "utility": 0.2770518454850586,
+              "expected_prevented_spread": 0.2770518454850586,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 2.5127053911388697,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 4,
+              "target_col": 26,
+              "utility": 0.3083991105453119,
+              "expected_prevented_spread": 0.3083991105453119,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.951850425154663,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 26,
+              "target_col": 10,
+              "utility": 0.4094846036961122,
+              "expected_prevented_spread": 0.4094846036961122,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.1955180929047766,
+              "reason": "probability_greedy_selected"
+            }
+          ]
+        },
+        "uncertainty_aware": {
+          "expected_prevented_spread_total": 1.9513884464988585,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 5,
+              "target_col": 10,
+              "utility": 0.17187410671243766,
+              "expected_prevented_spread": 0.345439367616778,
+              "uncertainty_penalty": 0.1305415280710117,
+              "travel_steps": 1.0755933208332165,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 10,
+              "target_col": 53,
+              "utility": 0.22571777786239106,
+              "expected_prevented_spread": 0.3935249611754007,
+              "uncertainty_penalty": 0.10459650519435487,
+              "travel_steps": 1.5802669529663689,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 53,
+              "target_col": 8,
+              "utility": 0.05303756865340285,
+              "expected_prevented_spread": 0.2336470830933175,
+              "uncertainty_penalty": 0.11600238029782495,
+              "travel_steps": 1.6151783535522424,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 43,
+              "target_col": 47,
+              "utility": 0.08473541701376751,
+              "expected_prevented_spread": 0.2687431842879557,
+              "uncertainty_penalty": 0.08755777947526258,
+              "travel_steps": 2.4112496949731392,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 2,
+              "target_col": 31,
+              "utility": 0.14425097066963716,
+              "expected_prevented_spread": 0.3005492466292944,
+              "uncertainty_penalty": 0.15139115610965864,
+              "travel_steps": 0.12267799624996496,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 26,
+              "target_col": 10,
+              "utility": 0.19849692405218,
+              "expected_prevented_spread": 0.4094846036961122,
+              "uncertainty_penalty": 0.16316695592774116,
+              "travel_steps": 1.1955180929047766,
+              "reason": "uncertainty_aware_selected"
+            }
+          ]
+        },
+        "robust_ensemble": {
+          "expected_prevented_spread_total": 0.7466972544813401,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 0.49999999999999994,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 11,
+              "target_col": 12,
+              "utility": 0.7796735140325802,
+              "expected_prevented_spread": 0.1013191845925794,
+              "uncertainty_penalty": 0.17048316432961935,
+              "travel_steps": 1.6420911773444118,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 11,
+              "target_col": 51,
+              "utility": 0.6630810568950998,
+              "expected_prevented_spread": 0.08955600284390623,
+              "uncertainty_penalty": 0.16274397409704597,
+              "travel_steps": 1.8473525745124633,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 44,
+              "target_col": 13,
+              "utility": 0.42661247786081063,
+              "expected_prevented_spread": 0.09029384184361712,
+              "uncertainty_penalty": 0.1362905436008009,
+              "travel_steps": 3.0745326952060963,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 56,
+              "target_col": 54,
+              "utility": 0.578402977933379,
+              "expected_prevented_spread": 0.19667852175988498,
+              "uncertainty_penalty": 0.11240955140054402,
+              "travel_steps": 0.9901754250991379,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 1,
+              "target_col": 32,
+              "utility": 0.929751295396006,
+              "expected_prevented_spread": 0.15511225298169784,
+              "uncertainty_penalty": 0.1917802285335094,
+              "travel_steps": 0.0,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 19,
+              "target_col": 3,
+              "utility": 0.7956848051966358,
+              "expected_prevented_spread": 0.11373745045965451,
+              "uncertainty_penalty": 0.19586814407055303,
+              "travel_steps": 1.3931369487207452,
+              "reason": "robust_ensemble_selected"
+            }
+          ]
+        }
+      }
+    },
+    "66": {
+      "cutoff_step": 66,
+      "causal_thermal_packets": 17104,
+      "causal_weather_packets": 1133,
+      "weather_method": "local_idw_with_regional_fallback",
+      "strategies": {
+        "no_intervention": {
+          "expected_prevented_spread_total": 0.0,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": null,
+              "target_col": null,
+              "utility": 0.0,
+              "expected_prevented_spread": 0.0,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "no_intervention"
+            }
+          ]
+        },
+        "conventional_nearest": {
+          "expected_prevented_spread_total": 1.8688758822613838,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 0,
+              "target_col": 1,
+              "utility": 0.2882036864961171,
+              "expected_prevented_spread": 0.2545791023851315,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.0,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 3,
+              "target_col": 55,
+              "utility": 0.10791531132661884,
+              "expected_prevented_spread": 0.20414142984580028,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.8805004681646913,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 60,
+              "target_col": 0,
+              "utility": 0.2639340965250629,
+              "expected_prevented_spread": 0.31910726470089834,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.21428571428571427,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 58,
+              "target_col": 62,
+              "utility": 0.2563669697280858,
+              "expected_prevented_spread": 0.40332272857691515,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.35990195135927844,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 2,
+              "target_col": 38,
+              "utility": 0.18805321999968774,
+              "expected_prevented_spread": 0.31865805899485633,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.8040925533894598,
+              "reason": "conventional_nearest_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 30,
+              "target_col": 1,
+              "utility": 0.2700055142491763,
+              "expected_prevented_spread": 0.3690672977577821,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.08659623264703409,
+              "reason": "conventional_nearest_selected"
+            }
+          ]
+        },
+        "probability_greedy": {
+          "expected_prevented_spread_total": 2.022199994166918,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 11,
+              "target_col": 10,
+              "utility": 0.31461481465846186,
+              "expected_prevented_spread": 0.31461481465846186,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.4851187497020562,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 24,
+              "target_col": 41,
+              "utility": 0.28063852197417166,
+              "expected_prevented_spread": 0.28063852197417166,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 3.8822051490249265,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 60,
+              "target_col": 0,
+              "utility": 0.31910726470089834,
+              "expected_prevented_spread": 0.31910726470089834,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.21428571428571427,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 58,
+              "target_col": 62,
+              "utility": 0.40332272857691515,
+              "expected_prevented_spread": 0.40332272857691515,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 0.35990195135927844,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 15,
+              "target_col": 39,
+              "utility": 0.3293790208790133,
+              "expected_prevented_spread": 0.3293790208790133,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 2.508824226207808,
+              "reason": "probability_greedy_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 20,
+              "target_col": 0,
+              "utility": 0.375137643377458,
+              "expected_prevented_spread": 0.375137643377458,
+              "uncertainty_penalty": 0.0,
+              "travel_steps": 1.2352941176470589,
+              "reason": "probability_greedy_selected"
+            }
+          ]
+        },
+        "uncertainty_aware": {
+          "expected_prevented_spread_total": 1.9274947525938482,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 1.0,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 20,
+              "target_col": 0,
+              "utility": 0.1368869153036209,
+              "expected_prevented_spread": 0.3131979727175959,
+              "uncertainty_penalty": 0.09408883519175282,
+              "travel_steps": 2.0555555555555554,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 3,
+              "target_col": 55,
+              "utility": 0.06346137941600766,
+              "expected_prevented_spread": 0.20414142984580028,
+              "uncertainty_penalty": 0.10546003170320498,
+              "travel_steps": 0.8805004681646913,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 60,
+              "target_col": 0,
+              "utility": 0.19996140914883975,
+              "expected_prevented_spread": 0.31910726470089834,
+              "uncertainty_penalty": 0.11057442698063003,
+              "travel_steps": 0.21428571428571427,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 58,
+              "target_col": 62,
+              "utility": 0.2461612660733736,
+              "expected_prevented_spread": 0.40332272857691515,
+              "uncertainty_penalty": 0.14276538444917042,
+              "travel_steps": 0.35990195135927844,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 2,
+              "target_col": 38,
+              "utility": 0.17369735974001685,
+              "expected_prevented_spread": 0.31865805899485633,
+              "uncertainty_penalty": 0.11279699711926108,
+              "travel_steps": 0.8040925533894598,
+              "reason": "uncertainty_aware_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 30,
+              "target_col": 1,
+              "utility": 0.22089274531683237,
+              "expected_prevented_spread": 0.3690672977577821,
+              "uncertainty_penalty": 0.14471070313506829,
+              "travel_steps": 0.08659623264703409,
+              "reason": "uncertainty_aware_selected"
+            }
+          ]
+        },
+        "robust_ensemble": {
+          "expected_prevented_spread_total": 0.943344512189634,
+          "actual_outcome": null,
+          "actual_outcome_note": "blind_ground_truth_unavailable_by_design",
+          "decision_stability": 0.2857142857142857,
+          "cooldown_violations": 0,
+          "allocation_conflicts": 0,
+          "allocations": [
+            {
+              "unit_id": "U1",
+              "target_row": 10,
+              "target_col": 8,
+              "utility": 0.6648532156068752,
+              "expected_prevented_spread": 0.13452157376744017,
+              "uncertainty_penalty": 0.1838160398549654,
+              "travel_steps": 1.256249830540633,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U2",
+              "target_row": 2,
+              "target_col": 58,
+              "utility": 0.6100671097094383,
+              "expected_prevented_spread": 0.15439602376834927,
+              "uncertainty_penalty": 0.1639632625722108,
+              "travel_steps": 0.48564560089181297,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U3",
+              "target_row": 58,
+              "target_col": 11,
+              "utility": 0.6444426935876686,
+              "expected_prevented_spread": 0.1324843249659611,
+              "uncertainty_penalty": 0.17143195995777746,
+              "travel_steps": 1.5118637105135104,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U4",
+              "target_row": 53,
+              "target_col": 53,
+              "utility": 0.5645712371528185,
+              "expected_prevented_spread": 0.13271375487192713,
+              "uncertainty_penalty": 0.11818897323510219,
+              "travel_steps": 1.264213562373095,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U5",
+              "target_row": 5,
+              "target_col": 34,
+              "utility": 0.7897440123858922,
+              "expected_prevented_spread": 0.17312893568119878,
+              "uncertainty_penalty": 0.21213380077096805,
+              "travel_steps": 0.6475274678557507,
+              "reason": "robust_ensemble_selected"
+            },
+            {
+              "unit_id": "U6",
+              "target_row": 39,
+              "target_col": 4,
+              "utility": 0.9088114074156699,
+              "expected_prevented_spread": 0.21609989913475752,
+              "uncertainty_penalty": 0.18919845974150312,
+              "travel_steps": 0.772030323329241,
+              "reason": "robust_ensemble_selected"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

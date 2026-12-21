@@ -87,14 +87,56 @@ def _top_k_front_predictions(
     state: np.ndarray,
     *,
     top_k: int = 25,
-) -> List[Dict[str, Any]]:
-    """Compute actual physics-only probabilities for unburned burnable frontier cells."""
-    p_grid = sim.compute_ignition_probabilities(state)
+    ml_sidecar: Optional[Any] = None,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Compute independent p_physics and optional p_ml (never blends or fabricates ML).
+
+    Returns ``(cells_list, probability_meta)``.
+    """
+    p_ml_grid: Optional[np.ndarray] = None
+    ml_meta: Dict[str, Any] = {
+        "probability_mode": "physics_only",
+        "model_id": None,
+        "ml_available": False,
+        "ml_status": "not_configured",
+        "ml_reason": None,
+        "cells_scored_ml": 0,
+    }
+    if ml_sidecar is not None:
+        try:
+            hybrid = ml_sidecar.predict(sim, state)
+            p_grid = hybrid.p_physics
+            p_ml_grid = hybrid.p_ml
+            st = hybrid.ml_status
+            ml_meta = {
+                "probability_mode": hybrid.probability_mode,
+                "model_id": st.model_id if hybrid.available else None,
+                "ml_available": bool(hybrid.available),
+                "ml_status": st.status,
+                "ml_reason": st.reason,
+                "cells_scored_ml": int(hybrid.cells_scored_ml),
+            }
+        except Exception as exc:
+            p_grid = sim.compute_ignition_probabilities(state)
+            p_ml_grid = None
+            ml_meta = {
+                "probability_mode": "physics_only",
+                "model_id": None,
+                "ml_available": False,
+                "ml_status": "unavailable",
+                "ml_reason": f"ml_sidecar_error:{type(exc).__name__}",
+                "cells_scored_ml": 0,
+            }
+    else:
+        p_grid = sim.compute_ignition_probabilities(state)
+
     unburned_burnable = (state == int(FireState.UNBURNED)) & (sim.env.fuel_type != 0)
     mask = unburned_burnable & (p_grid > 0.0)
+    if p_ml_grid is not None:
+        mask = mask | (unburned_burnable & (p_ml_grid > 0.0))
     pts = np.argwhere(mask)
     if len(pts) == 0:
-        return []
+        return [], ml_meta
     scored = sorted(
         ((float(p_grid[r, c]), int(r), int(c)) for r, c in pts),
         key=lambda item: (-item[0], item[1], item[2]),
@@ -104,11 +146,11 @@ def _top_k_front_predictions(
             "row": r,
             "col": c,
             "p_physics": round(prob, 4),
-            "p_ml": None,
+            "p_ml": round(float(p_ml_grid[r, c]), 4) if p_ml_grid is not None else None,
             "p_combined": None,
         }
         for prob, r, c in scored
-    ]
+    ], ml_meta
 
 
 def build_initial_state_event(
@@ -151,6 +193,7 @@ def build_step_events_from_trajectory(
     containment_time_step: Optional[int] = None,
     final_affected_area_ha: float = 0.0,
     top_k_front: int = 25,
+    ml_sidecar: Optional[Any] = None,
 ) -> List[Dict[str, Any]]:
     """Build ordered contract events strictly from actual simulator states & step_logs."""
     events: List[Dict[str, Any]] = []
@@ -201,8 +244,10 @@ def build_step_events_from_trajectory(
         )
         seq += 1
 
-        # 2. Physics-only fire-front prediction computed directly from actual next_s
-        front_cells = _top_k_front_predictions(sim, next_s, top_k=top_k_front)
+        # 2. Fire-front prediction (independent p_physics and optional p_ml; never blends)
+        front_cells, ml_meta = _top_k_front_predictions(
+            sim, next_s, top_k=top_k_front, ml_sidecar=ml_sidecar
+        )
         events.append(
             make_ws_envelope(
                 event_type="front_prediction",
@@ -211,8 +256,12 @@ def build_step_events_from_trajectory(
                 timestep=timestep,
                 time_minutes=time_minutes,
                 payload={
-                    "probability_mode": "physics_only",
-                    "model_id": None,
+                    "probability_mode": ml_meta["probability_mode"],
+                    "model_id": ml_meta["model_id"],
+                    "ml_available": ml_meta["ml_available"],
+                    "ml_status": ml_meta["ml_status"],
+                    "ml_reason": ml_meta["ml_reason"],
+                    "cells_scored_ml": ml_meta["cells_scored_ml"],
                     "is_synthetic": True,
                     "top_k": top_k_front,
                     "cells": front_cells,

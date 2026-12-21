@@ -17,7 +17,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -27,6 +27,8 @@ from backend.api.schemas import (
     AnalyzeResponse,
     CapabilitiesResponse,
     ComponentStatus,
+    DatasetListResponse,
+    DatasetUploadResponse,
     ErrorResponse,
     HealthResponse,
     SimulationAcceptedResponse,
@@ -34,7 +36,9 @@ from backend.api.schemas import (
     SimulationResultResponse,
     SimulationStatusResponse,
 )
+from backend.api.blackout_service import BlackoutService
 from backend.api.simulation_manager import SimulationManager
+from backend.api.upload_service import list_available_datasets, process_uploaded_dataset
 from backend.api.ws_events import make_error_event
 from backend.api.services import (
     APPROVED_DATA_ROOT,
@@ -69,20 +73,29 @@ def create_app(
     mapping_root: Optional[Path] = None,
     models_dir: Optional[Path] = None,
     simulation_manager: Optional[SimulationManager] = None,
+    blackout_service: Optional[BlackoutService] = None,
 ) -> FastAPI:
     """Create and configure the FIRELINE AI FastAPI application."""
     eff_data_root = (data_root or APPROVED_DATA_ROOT).resolve()
     eff_mapping_root = (mapping_root or APPROVED_MAPPING_ROOT).resolve()
     eff_models_dir = (models_dir or DEFAULT_MODELS_DIR).resolve()
-    sim_mgr = simulation_manager or SimulationManager(data_root=eff_data_root)
+    sim_mgr = simulation_manager or SimulationManager(
+        data_root=eff_data_root,
+        models_dir=eff_models_dir,
+    )
+    def _has_active_sim() -> bool:
+        with sim_mgr._lock:
+            return any(j.status in ("queued", "running") for j in sim_mgr._jobs.values())
+
+    blk_svc = blackout_service or BlackoutService(has_active_simulation_fn=_has_active_sim)
 
     api = FastAPI(
         title="FIRELINE AI API",
-        version="0.3.0",
+        version="0.4.0",
         description=(
-            "Backend API exposing service health, capabilities, autonomous dataset "
-            "analysis, background wildfire + multi-agent simulation execution, "
-            "and WebSocket trajectory replay streaming."
+            "Backend API exposing service health, capabilities, safe multipart dataset upload, "
+            "autonomous dataset analysis, background wildfire + multi-agent simulation execution, "
+            "fail-safe ML sidecar integration, and WebSocket trajectory replay streaming."
         ),
     )
 
@@ -154,27 +167,65 @@ def create_app(
             },
             supported_input_formats=SUPPORTED_INPUT_FORMATS,
             implemented_endpoints=[
-                {"method": "GET", "path": "/health", "purpose": "Service, simulator, intelligence, and ML artifact health"},
+                {"method": "GET", "path": "/health", "purpose": "Service, simulator, intelligence, and runtime-honest ML availability"},
                 {"method": "GET", "path": "/capabilities", "purpose": "Supported formats, implemented vs planned endpoints, and limitations"},
+                {"method": "GET", "path": "/datasets", "purpose": "List built-in approved datasets and uploaded dataset records"},
+                {"method": "POST", "path": "/datasets/upload", "purpose": "Safe multipart CSV/JSON/JSONL upload (<=10 MB), validation, analysis, and 64x64 environment conversion"},
                 {"method": "POST", "path": "/analyze", "purpose": "Run autonomous dataset intelligence orchestrator (no ML training)"},
-                {"method": "POST", "path": "/simulate", "purpose": "Start isolated background FireSimulator / MultiAgentCoordinator job"},
+                {"method": "POST", "path": "/simulate", "purpose": "Start isolated background FireSimulator / MultiAgentCoordinator job with fail-safe ML sidecar"},
                 {"method": "GET", "path": "/simulation/{id}/status", "purpose": "Poll actual execution status and step progress"},
-                {"method": "GET", "path": "/simulation/{id}/result", "purpose": "Retrieve actual final grid state, metrics, containment, and unit stats"},
-                {"method": "WS", "path": "/ws/simulation/{id}", "purpose": "Stream real initial_state, sparse grid_delta, front_prediction, unit_move, unit_status, and completion/error events"},
+                {"method": "GET", "path": "/simulation/{id}/result", "purpose": "Retrieve actual final grid state, metrics, containment, unit stats, and ML runtime status"},
+                {"method": "WS", "path": "/ws/simulation/{id}", "purpose": "Stream real initial_state, sparse grid_delta, front_prediction (p_physics + optional p_ml), unit_move, unit_status, and completion/error events"},
             ],
             planned_endpoints=[
-                {"method": "POST", "path": "/predict", "purpose": "Optional ML sidecar inference endpoint (planned — not yet implemented)"},
+                {"method": "POST", "path": "/predict", "purpose": "Standalone ML sidecar inference endpoint (planned — not yet implemented)"},
             ],
             available_simulation_strategies=["no_intervention", *AVAILABLE_STRATEGIES],
             ml_status=ml_status,
             limitations=[
                 "Synthetic environment and training data are NOT validated against real-world wildfires.",
                 "Advisory decision-support platform only; does not execute physical firefighting actions.",
-                "POST /analyze and POST /simulate accept relative references inside the approved data directory only.",
-                "Supervised ML training is disabled inside POST /analyze; ML inference is NOT wired into POST /simulate or WebSocket streaming yet.",
+                "POST /datasets/upload enforces a 10 MB limit, .csv/.json/.jsonl allowlist, isolated data/uploads/{upload_id}/ storage, and strict 64x64 validation without imputing missing values.",
+                "Supervised ML training is disabled inside POST /analyze and POST /datasets/upload; IgnitionProbabilitySidecar runs fail-soft and emits p_ml=null whenever runtime model loading is unavailable or blocked by OS policy.",
                 "WebSocket replays events from a bounded per-job buffer (512 events) derived from actual FireSimulator/MultiAgentCoordinator outputs.",
             ],
         )
+
+    @api.get(
+        "/datasets",
+        response_model=DatasetListResponse,
+        tags=["datasets"],
+    )
+    def get_datasets() -> DatasetListResponse:
+        return DatasetListResponse(**list_available_datasets(data_root=eff_data_root))
+
+    @api.post(
+        "/datasets/upload",
+        status_code=201,
+        response_model=DatasetUploadResponse,
+        responses={
+            400: {"model": ErrorResponse},
+            413: {"model": ErrorResponse},
+            422: {"model": ErrorResponse},
+        },
+        tags=["datasets"],
+    )
+    async def post_upload_dataset(
+        file: UploadFile = File(...),
+        data_source: str = Form("official"),
+        schema_mapping: Optional[str] = Form(None),
+        available_teams: Optional[int] = Form(None),
+    ) -> DatasetUploadResponse:
+        result = await process_uploaded_dataset(
+            raw_filename=file.filename,
+            read_chunk=file.read,
+            data_source=data_source,
+            schema_mapping_json=schema_mapping,
+            available_teams=available_teams,
+            data_root=eff_data_root,
+            models_dir=eff_models_dir,
+        )
+        return DatasetUploadResponse(**result)
 
     @api.post(
         "/analyze",
@@ -291,6 +342,43 @@ def create_app(
             except Exception:
                 pass
             return
+
+    @api.get(
+        "/blackout/summary",
+        summary="Get BLACKOUT offline pipeline summary, manifest, and CAL01 metrics",
+    )
+    def get_blackout_summary() -> Dict[str, Any]:
+        return blk_svc.get_summary()
+
+    @api.get(
+        "/blackout/scenario/{scenario_id}/checkpoint/{checkpoint_step}",
+        responses={400: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+        summary="Get 4096-cell forecast grid and 6-unit containment allocations for a BLACKOUT checkpoint",
+    )
+    def get_blackout_scenario_checkpoint(scenario_id: str, checkpoint_step: int) -> Dict[str, Any]:
+        return blk_svc.get_scenario_checkpoint(scenario_id, checkpoint_step)
+
+    @api.post(
+        "/blackout/run",
+        status_code=202,
+        responses={400: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
+        summary="Queue an offline BLACKOUT pipeline run in a single-worker background executor",
+    )
+    def post_blackout_run(payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        body = payload or {}
+        return blk_svc.start_run(
+            forecast_model_id=str(body.get("forecast_model_id", "hybrid_probabilistic")),
+            scenarios=body.get("scenarios"),
+            seed=int(body.get("seed", 42)),
+        )
+
+    @api.get(
+        "/blackout/run/{job_id}/status",
+        responses={404: {"model": ErrorResponse}},
+        summary="Get status of a queued or running BLACKOUT offline pipeline job",
+    )
+    def get_blackout_run_status(job_id: str) -> Dict[str, Any]:
+        return blk_svc.get_job_status(job_id)
 
     return api
 

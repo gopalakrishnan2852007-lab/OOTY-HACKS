@@ -1,0 +1,94 @@
+{
+  "pipeline": "FIRELINE AI - THE BLACKOUT Phase 6 Offline Pipeline",
+  "git_commit": "ba54afc83eca076048044b171f0cdfb474ce2d39",
+  "seed": 42,
+  "archive_path": "scratch\\blackout_dataset\\PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip",
+  "archive_sha256": "ECC1ED79B0552878BA48B84152E3237C7B8B811C6AA6060655DC225BC7123E08",
+  "archive_member_sha256": {
+    "calibration_truth.csv": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa",
+    "checkpoints.csv": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77",
+    "core_reference/historical_transitions.csv": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744",
+    "core_reference/resources.csv": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b",
+    "core_reference/terrain.csv": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca",
+    "core_reference/weather.csv": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab",
+    "scenario_catalog.csv": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166",
+    "sensor_sources.csv": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975",
+    "thermal_packets.csv": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071",
+    "weather_packets.csv": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
+  },
+  "environment": {
+    "python_version": "3.12.10",
+    "numpy_version": "2.5.5",
+    "pandas_version": "2.3.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "chosen_methods": {
+    "state_reconstruction": "reliability_weighted_fusion (CAL01-only calibration)",
+    "forecast_model": "hybrid_probabilistic",
+    "containment_strategies": [
+      "no_intervention",
+      "conventional_nearest",
+      "probability_greedy",
+      "uncertainty_aware",
+      "robust_ensemble"
+    ]
+  },
+  "execution_settings": {
+    "scenarios": [
+      "CAL01",
+      "BLIND01",
+      "BLIND02"
+    ],
+    "checkpoints": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ],
+    "offline": true,
+    "allow_unpinned_archive": false
+  },
+  "per_scenario_runtime": {
+    "CAL01": {
+      "scenario_wall_seconds": 99.9865,
+      "per_checkpoint_seconds": {
+        "18": 18.3203,
+        "30": 20.883,
+        "42": 22.7061,
+        "54": 18.7892,
+        "66": 17.6222
+      }
+    },
+    "BLIND01": {
+      "scenario_wall_seconds": 59.0497,
+      "per_checkpoint_seconds": {
+        "18": 10.5193,
+        "30": 10.361,
+        "42": 11.8258,
+        "54": 12.7543,
+        "66": 12.1672
+      }
+    },
+    "BLIND02": {
+      "scenario_wall_seconds": 50.5149,
+      "per_checkpoint_seconds": {
+        "18": 9.0186,
+        "30": 8.888,
+        "42": 9.7546,
+        "54": 10.1778,
+        "66": 11.2139
+      }
+    }
+  },
+  "output_files_sha256": {
+    "CAL01_forecasts.csv": "ce39984de6321d8185cacc2196fa15066e6942ee368c6024a0facb5d63a53d83",
+    "CAL01_containment.json": "06d8309ac609dfff3cc981fb70e86da44e6e81be5cc57740abe8ad4e9a5c4473",
+    "BLIND01_forecasts.csv": "cb811c90ef0375ac9bb080af8f4b948f114334972ec827a1c0d580802e526f45",
+    "BLIND01_containment.json": "c291a25ac93e4186eab4fe65f35ac58f4d85e11952f8fa2ddac3c4859a51b73d",
+    "BLIND02_forecasts.csv": "d6932a84032ff353293f4323eca6225ae101b350f6f5194570ef2ad8aaf9ba97",
+    "BLIND02_containment.json": "7a8b4f30a80f6224da781c21b8724a785866c9c7a5312503d602402e45951948",
+    "CAL01_evaluation_metrics.json": "9dd0f40f82db3fd2e64cab4a7905c11731753b8a28bda42735bcc2182f08990b",
+    "offline_pipeline_report.json": "61fc2edd1bf240631b75f4ba765ea469530ae26c6fca49633eea79b07413eefe"
+  }
+}

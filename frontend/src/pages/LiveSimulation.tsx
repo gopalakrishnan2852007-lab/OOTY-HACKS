@@ -19,6 +19,7 @@ import { LoadingState } from '../components/LoadingState';
 import { SimulationControls } from '../components/SimulationControls';
 import {
   AmbientConditions,
+  ApiDatasetListEntry,
   BackendErrorInfo,
   CellState,
   DataMode,
@@ -32,6 +33,7 @@ import {
   SimulationScenario,
   SimulationStatus,
 } from '../types';
+import { DerivedMlStatus, deriveMlStatus } from '../utils/mlStatus';
 
 interface LiveSimulationProps {
   mode: DataMode;
@@ -49,8 +51,10 @@ interface LiveSimulationProps {
   isConnected: boolean;
   isRetrying: boolean;
   availableStrategies: string[];
+  availableEnvironments?: ApiDatasetListEntry[];
   liveParams: LiveRunParams;
   liveState: LiveSimulationState;
+  mlStatus?: DerivedMlStatus;
   liveFrameIndex: number;
   onChangeLiveParams: (patch: Partial<LiveRunParams>) => void;
   onStartLiveRun: () => void;
@@ -84,8 +88,10 @@ export const LiveSimulation: React.FC<LiveSimulationProps> = ({
   isConnected,
   isRetrying,
   availableStrategies,
+  availableEnvironments = [],
   liveParams,
   liveState,
+  mlStatus: mlStatusProp,
   liveFrameIndex,
   onChangeLiveParams,
   onStartLiveRun,
@@ -172,16 +178,80 @@ export const LiveSimulation: React.FC<LiveSimulationProps> = ({
             'predictive_interception_v2_4',
           ];
 
+    const effectiveMl = mlStatusProp ?? deriveMlStatus(mode, null, liveState);
+    const inspectedFrontCell = selectedPos
+      ? liveState.latestFrontCells.find(
+          (c) => c.row === selectedPos.row && c.col === selectedPos.col
+        ) ?? null
+      : null;
+
     return (
       <div className="space-y-4">
         <DemoNotice
           title="Live Backend Simulation · POST /simulate + WS /ws/simulation/{id}"
-          message="Events arrive via the backend's bounded post-run trajectory replay stream (physics-only spread probabilities, p_ml = null). Click any grid cell while idle to set ignition coordinates."
+          message={`Events arrive via the backend's bounded trajectory replay stream. ${effectiveMl.summaryText} ${effectiveMl.disclaimer} Click any grid cell while idle to set ignition coordinates.`}
           tone="blue"
         />
 
         {/* Real backend run controls */}
         <div className="panel-surface p-4 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#1e2636]">
+            <div className="space-y-1 flex-1 min-w-[260px]">
+              <label htmlFor="live-environment-ref" className="block text-[11px] text-[#94a3b8]">
+                Active 64×64 Environment Grid (sent to POST /simulate)
+              </label>
+              <select
+                id="live-environment-ref"
+                value={liveParams.environmentRef}
+                disabled={isBusy}
+                onChange={(e) => {
+                  const chosen = e.target.value;
+                  const match = availableEnvironments.find(
+                    (entry) => entry.environment_ref === chosen
+                  );
+                  onChangeLiveParams({
+                    environmentRef: chosen,
+                    dataSource: match ? match.data_source : liveParams.dataSource,
+                  });
+                }}
+                className="w-full max-w-[520px] bg-[#0b0e14] border border-[#2a3448] rounded-md px-3 py-2 text-xs font-mono text-[#f1f5f9] min-h-[38px] disabled:opacity-50"
+              >
+                {!availableEnvironments.some(
+                  (e) => e.environment_ref === liveParams.environmentRef
+                ) && (
+                  <option value={liveParams.environmentRef}>
+                    {liveParams.environmentRef} ({liveParams.dataSource})
+                  </option>
+                )}
+                {availableEnvironments
+                  .filter((e) => e.grid_simulation_ready && e.environment_ref)
+                  .map((entry) => (
+                    <option key={entry.environment_ref!} value={entry.environment_ref!}>
+                      {entry.origin === 'uploaded'
+                        ? `[UPLOADED] ${entry.original_filename ?? entry.upload_id} → ${entry.environment_ref}`
+                        : `[BUILTIN] ${entry.environment_ref}`}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div className="text-[11px] font-mono text-[#94a3b8]">
+              Provenance:{' '}
+              <strong className={liveParams.dataSource === 'official' ? 'text-[#34d399]' : 'text-[#38bdf8]'}>
+                {liveParams.dataSource}
+              </strong>
+              {liveState.result?.metadata.ml_status && (
+                <>
+                  {' · '}ML:{' '}
+                  <strong className={liveState.result.metadata.ml_model_used ? 'text-[#34d399]' : 'text-[#fbbf24]'}>
+                    {liveState.result.metadata.ml_model_used
+                      ? `${liveState.result.metadata.ml_status.model_id ?? 'active'}`
+                      : `physics_only (${liveState.result.metadata.ml_status.reason ?? 'unavailable'})`}
+                  </strong>
+                </>
+              )}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1">
@@ -393,7 +463,7 @@ export const LiveSimulation: React.FC<LiveSimulationProps> = ({
             <span>Grid: <strong className="text-[#f1f5f9]">64×64</strong> (100m)</span>
           </div>
           <span className="text-[11px] font-sans text-[#64748b]">
-            Mode: {liveState.frontProbabilityMode ?? 'physics_only'} · p_ml=null
+            {effectiveMl.compactBadgeText}
           </span>
         </div>
 
@@ -484,6 +554,46 @@ export const LiveSimulation: React.FC<LiveSimulationProps> = ({
               environmentRef={liveParams.environmentRef}
               nonBurnableCount={liveState.nonBurnableCount}
             />
+
+            <div className="panel-surface p-4 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-[#f1f5f9]">
+                  Cell Probability Inspector
+                </h3>
+                <span className="font-mono text-[11px] text-[#38bdf8]">
+                  {effectiveMl.probabilityMode}
+                </span>
+              </div>
+              {inspectedFrontCell ? (
+                <div className="grid grid-cols-2 gap-y-1 font-mono text-[#e2e8f0]">
+                  <span className="text-[#94a3b8]">Cell:</span>
+                  <span>[{inspectedFrontCell.row}, {inspectedFrontCell.col}]</span>
+                  <span className="text-[#94a3b8]">p_physics:</span>
+                  <span className="text-[#facc15]">{(inspectedFrontCell.p_physics * 100).toFixed(2)}%</span>
+                  <span className="text-[#94a3b8]">p_ml:</span>
+                  <span className={inspectedFrontCell.p_ml !== null ? 'text-[#34d399]' : 'text-[#64748b]'}>
+                    {inspectedFrontCell.p_ml !== null
+                      ? `${(inspectedFrontCell.p_ml * 100).toFixed(2)}%`
+                      : 'Unavailable (null)'}
+                  </span>
+                  <span className="text-[#94a3b8]">p_combined:</span>
+                  <span className="text-[#64748b]">
+                    {inspectedFrontCell.p_combined !== null
+                      ? `${(inspectedFrontCell.p_combined * 100).toFixed(2)}%`
+                      : 'null (not fused)'}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-[#64748b]">
+                  {effectiveMl.mlPredictionsProduced
+                    ? `ML scored ${effectiveMl.mlScoredCellCount}/${effectiveMl.totalFrontCells} frontier cells. Click a yellow frontier cell on the grid to inspect p_physics vs p_ml.`
+                    : effectiveMl.summaryText}
+                </p>
+              )}
+              <p className="text-[11px] text-[#64748b] border-t border-[#1e2636] pt-2">
+                {effectiveMl.combinedNote} {effectiveMl.disclaimer}
+              </p>
+            </div>
 
             <div className="panel-surface p-4 space-y-2.5">
               <div className="flex items-center justify-between">

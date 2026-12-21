@@ -19,7 +19,13 @@ from typing import Any, Callable, Deque, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from backend.api.services import APPROVED_DATA_ROOT, SafeAPIError, _resolve_within
+from backend.api.services import (
+    APPROVED_DATA_ROOT,
+    DEFAULT_MODELS_DIR,
+    SafeAPIError,
+    _resolve_within,
+    get_ml_sidecar,
+)
 from backend.api.ws_events import (
     build_initial_state_event,
     build_step_events_from_trajectory,
@@ -94,11 +100,15 @@ class SimulationManager:
         self,
         *,
         data_root: Path = APPROVED_DATA_ROOT,
+        models_dir: Path = DEFAULT_MODELS_DIR,
         max_workers: int = 4,
         max_jobs: int = 128,
         runner_override: Optional[Callable[[SimulationJob, Dict[str, Any]], Dict[str, Any]]] = None,
+        ml_sidecar: Optional[Any] = None,
     ) -> None:
         self._data_root = data_root.resolve()
+        self._models_dir = models_dir.resolve()
+        self._ml_sidecar = ml_sidecar
         self._max_jobs = max(1, int(max_jobs))
         self._lock = threading.Lock()
         self._jobs: "OrderedDict[str, SimulationJob]" = OrderedDict()
@@ -411,12 +421,27 @@ class SimulationManager:
                 j.next_seq = 1
                 self._append_event_locked(j, init_ev)
 
+        ml_sidecar = self._ml_sidecar if self._ml_sidecar is not None else get_ml_sidecar(self._models_dir)
+        ml_st = ml_sidecar.ensure_loaded()
+        ml_status_summary = {
+            "available": bool(ml_st.available),
+            "status": str(ml_st.status),
+            "model_id": ml_st.model_id if ml_st.available else None,
+            "configured_model_id": ml_st.model_id,
+            "is_synthetic": bool(ml_st.is_synthetic),
+            "validated_on_real_wildfires": False,
+            "reason": ml_st.reason,
+            "error_type": ml_st.error_type,
+            "probability_mode": "hybrid_compare" if ml_st.available else "physics_only",
+            "p_combined_enabled": False,
+        }
+
         if strategy == "no_intervention":
             sim_res = sim.run(initial_state, num_steps=num_steps, seed=seed)
             final_grid = sim_res.states[-1]
             final_summary = sim_res.step_summaries[-1]
             c_step = next(
-                (int(s["step"]) for s in sim_res.step_summaries if int(s["burning_cells"]) == 0),
+                (int(s["timestep"]) for s in sim_res.step_summaries if int(s["burning_cells"]) == 0),
                 None,
             )
             step_events = build_step_events_from_trajectory(
@@ -428,6 +453,11 @@ class SimulationManager:
                 start_seq=1,
                 containment_time_step=c_step,
                 final_affected_area_ha=float(final_summary["affected_area_ha"]),
+                ml_sidecar=ml_sidecar,
+            )
+            ml_used_in_run = any(
+                ev.get("type") == "front_prediction" and bool(ev.get("payload", {}).get("ml_available"))
+                for ev in step_events
             )
             with self._lock:
                 j = self._jobs.get(simulation_id)
@@ -446,7 +476,8 @@ class SimulationManager:
                     "data_source": spec["data_source"],
                     "is_synthetic": is_synthetic,
                     "validated_on_real_wildfires": False,
-                    "ml_model_used": False,
+                    "ml_model_used": ml_used_in_run,
+                    "ml_status": ml_status_summary,
                     "metric_classification": "actual_ca_simulation_output_synthetic_approximation",
                     "grid": {
                         "rows": int(env.grid_rows),
@@ -467,7 +498,7 @@ class SimulationManager:
                     "total_cells_suppressed": 0,
                     "containment_time_step": (
                         next(
-                            (int(s["step"]) for s in sim_res.step_summaries if int(s["burning_cells"]) == 0),
+                            (int(s["timestep"]) for s in sim_res.step_summaries if int(s["burning_cells"]) == 0),
                             None,
                         )
                     ),
@@ -494,7 +525,12 @@ class SimulationManager:
                 ],
                 "disclaimer": (
                     "Advisory simulation output only. Synthetic parameters are NOT validated "
-                    "against real-world wildfires. No ML model was used in this run."
+                    "against real-world wildfires."
+                    + (
+                        " ML sidecar ran in comparison mode (synthetic-trained)."
+                        if ml_used_in_run
+                        else f" No ML model was used in this run ({ml_st.reason or 'unavailable'})."
+                    )
                 ),
             }
 
@@ -530,6 +566,11 @@ class SimulationManager:
             start_seq=1,
             containment_time_step=summary["containment_time_step"],
             final_affected_area_ha=float(summary["final_affected_area_ha"]),
+            ml_sidecar=ml_sidecar,
+        )
+        ml_used_in_run = any(
+            ev.get("type") == "front_prediction" and bool(ev.get("payload", {}).get("ml_available"))
+            for ev in step_events
         )
         with self._lock:
             j = self._jobs.get(simulation_id)
@@ -566,7 +607,8 @@ class SimulationManager:
                 "data_source": spec["data_source"],
                 "is_synthetic": is_synthetic,
                 "validated_on_real_wildfires": False,
-                "ml_model_used": False,
+                "ml_model_used": ml_used_in_run,
+                "ml_status": ml_status_summary,
                 "metric_classification": "actual_ca_and_multi_agent_simulation_output",
                 "grid": {
                     "rows": int(env.grid_rows),
@@ -609,7 +651,12 @@ class SimulationManager:
             ],
             "disclaimer": (
                 "Advisory simulation output only. Synthetic parameters are NOT validated "
-                "against real-world wildfires. No ML model was used in this run."
+                "against real-world wildfires."
+                + (
+                    " ML sidecar ran in comparison mode (synthetic-trained)."
+                    if ml_used_in_run
+                    else f" No ML model was used in this run ({ml_st.reason or 'unavailable'})."
+                )
             ),
         }
 

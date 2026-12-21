@@ -26,6 +26,7 @@ import {
   SimulationFrame,
   SimulationScenario,
 } from '../types';
+import { DerivedMlStatus, deriveMlStatus } from '../utils/mlStatus';
 
 interface OverviewProps {
   mode: DataMode;
@@ -40,6 +41,7 @@ interface OverviewProps {
   isRetrying: boolean;
   health: ApiHealthResponse | null;
   liveState: LiveSimulationState;
+  mlStatus?: DerivedMlStatus;
   onRetryBackend: () => void;
   onOpenSettings: () => void;
   onSwitchToDemo: () => void;
@@ -66,6 +68,7 @@ export const Overview: React.FC<OverviewProps> = ({
   isRetrying,
   health,
   liveState,
+  mlStatus: mlStatusProp,
   onRetryBackend,
   onOpenSettings,
   onSwitchToDemo,
@@ -125,6 +128,7 @@ export const Overview: React.FC<OverviewProps> = ({
           }))
         : [];
 
+    const effectiveMl = mlStatusProp ?? deriveMlStatus(mode, health, liveState);
     const mlStatusLabel = health?.ml_model.status ?? 'unknown';
     const emptyCells = new Uint8Array(64 * 64);
 
@@ -134,8 +138,8 @@ export const Overview: React.FC<OverviewProps> = ({
           title={`Status: Connected · FastAPI Backend (${liveState.jobStatus.toUpperCase()})`}
           message={
             liveState.simulationId
-              ? `Simulation ${liveState.simulationId} · Strategy: ${liveState.strategy ?? '—'} · Seed: ${liveState.seed ?? '—'} · Step ${liveState.currentStep}/${liveState.totalSteps} · WS events: ${liveState.eventsReceived} (post-run trajectory replay; physics-only, p_ml=null).`
-              : 'Backend reachable via GET /health & GET /capabilities. No live simulation run started yet — open Live Simulation to launch POST /simulate. No mock data is displayed.'
+              ? `Simulation ${liveState.simulationId} · Strategy: ${liveState.strategy ?? '—'} · Seed: ${liveState.seed ?? '—'} · Step ${liveState.currentStep}/${liveState.totalSteps} · WS events: ${liveState.eventsReceived} (${effectiveMl.compactBadgeText}).`
+              : `Backend reachable via GET /health & GET /capabilities. ${effectiveMl.summaryText}`
           }
           tone="blue"
         />
@@ -277,22 +281,40 @@ export const Overview: React.FC<OverviewProps> = ({
                 </button>
               </div>
               <p className="mt-1 text-xs text-[#64748b]">
-                Live simulation runs physics-only spread probabilities (p_ml = null).
+                {effectiveMl.summaryText} {effectiveMl.disclaimer}
               </p>
 
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1e2636]">
-                  <span className="text-[#94a3b8]">Backend ML artifact</span>
-                  <span className="font-mono font-semibold text-[#facc15]">{mlStatusLabel}</span>
+                  <span className="text-[#94a3b8]">Model artifact present</span>
+                  <span className={`font-mono font-semibold ${effectiveMl.artifactPresent ? 'text-[#34d399]' : 'text-[#f87171]'}`}>
+                    {effectiveMl.artifactPresent ? `Yes (${mlStatusLabel})` : 'No'}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1e2636]">
-                  <span className="text-[#94a3b8]">Live sim ML inference</span>
-                  <span className="font-mono font-semibold text-[#f87171]">Unavailable (physics-only)</span>
+                  <span className="text-[#94a3b8]">Runtime loadable</span>
+                  <span className={`font-mono font-semibold ${effectiveMl.runtimeLoadable ? 'text-[#34d399]' : 'text-[#f87171]'}`}>
+                    {effectiveMl.runtimeLoadable ? `Yes (${effectiveMl.modelId ?? 'ready'})` : 'No'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1e2636]">
+                  <span className="text-[#94a3b8]">ML predictions in latest run</span>
+                  <span className={`font-mono font-semibold ${effectiveMl.mlPredictionsProduced ? 'text-[#34d399]' : 'text-[#facc15]'}`}>
+                    {effectiveMl.mlPredictionsProduced
+                      ? `Yes (${effectiveMl.mlScoredCellCount} cells)`
+                      : 'None yet'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1e2636]">
+                  <span className="text-[#94a3b8]">Probability mode / Combined</span>
+                  <span className="font-mono font-semibold text-[#38bdf8]">
+                    {effectiveMl.probabilityMode} · {effectiveMl.pCombinedAvailable ? 'fused' : 'p_combined=null'}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-xs pb-2 border-b border-[#1e2636]">
                   <span className="text-[#94a3b8]">Real-world validated</span>
                   <span className="font-mono font-semibold text-[#f87171]">
-                    {String(health?.validated_on_real_wildfires ?? false)}
+                    {String(effectiveMl.validatedOnRealWildfires)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">

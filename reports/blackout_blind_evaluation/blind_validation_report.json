@@ -1,0 +1,187 @@
+{
+  "status": "PASSED",
+  "offline_execution": true,
+  "blind_isolation_verified": true,
+  "calibration_truth_scenarios": [
+    "CAL01"
+  ],
+  "scenarios_evaluated": [
+    "BLIND01",
+    "BLIND02"
+  ],
+  "checkpoints": [
+    18,
+    30,
+    42,
+    54,
+    66
+  ],
+  "forecast_model_id": "hybrid_probabilistic",
+  "containment_strategies": [
+    "no_intervention",
+    "conventional_nearest",
+    "probability_greedy",
+    "uncertainty_aware",
+    "robust_ensemble"
+  ],
+  "runtime_seconds_total": 137.4423,
+  "peak_traced_memory_mb": 53.48,
+  "per_scenario_runtime": {
+    "BLIND01": {
+      "scenario_wall_seconds": 56.9211,
+      "per_checkpoint_seconds": {
+        "18": 12.4708,
+        "30": 11.709,
+        "42": 9.8877,
+        "54": 10.7855,
+        "66": 10.6276
+      }
+    },
+    "BLIND02": {
+      "scenario_wall_seconds": 52.7274,
+      "per_checkpoint_seconds": {
+        "18": 9.6066,
+        "30": 8.8928,
+        "42": 10.1576,
+        "54": 11.7272,
+        "66": 10.8723
+      }
+    }
+  },
+  "forecast_validation": {
+    "BLIND01": {
+      "18": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.06779078413147777,
+        "mean_p_affected_now": 0.14127768577499866,
+        "mean_p_new_affected_30m": 0.037532405989656126,
+        "mean_p_new_affected_60m": 0.07380598943584432,
+        "mean_uncertainty_30m": 0.47292275621563507,
+        "mean_uncertainty_60m": 0.5539608421531352
+      },
+      "30": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.07499501202479675,
+        "mean_p_affected_now": 0.17971644068317288,
+        "mean_p_new_affected_30m": 0.03190502236299547,
+        "mean_p_new_affected_60m": 0.06978189588345385,
+        "mean_uncertainty_30m": 0.6129625535610896,
+        "mean_uncertainty_60m": 0.7321788621548396
+      },
+      "42": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.08296457019560874,
+        "mean_p_affected_now": 0.21838638982740693,
+        "mean_p_new_affected_30m": 0.038407210192661904,
+        "mean_p_new_affected_60m": 0.06983041549040003,
+        "mean_uncertainty_30m": 0.6147737971976208,
+        "mean_uncertainty_60m": 0.7339901057913707
+      },
+      "54": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.09374823796838863,
+        "mean_p_affected_now": 0.26297039682979156,
+        "mean_p_new_affected_30m": 0.03250986342586133,
+        "mean_p_new_affected_60m": 0.06371721460548381,
+        "mean_uncertainty_30m": 0.5469947396073803,
+        "mean_uncertainty_60m": 0.6491258187089427
+      },
+      "66": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.09199606376340363,
+        "mean_p_affected_now": 0.2965480724181181,
+        "mean_p_new_affected_30m": 0.03216639470700841,
+        "mean_p_new_affected_60m": 0.061080883392030674,
+        "mean_uncertainty_30m": 0.5325414286096264,
+        "mean_uncertainty_60m": 0.6321114644169179
+      }
+    },
+    "BLIND02": {
+      "18": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.06914900154975864,
+        "mean_p_affected_now": 0.14417935031774226,
+        "mean_p_new_affected_30m": 0.03843090046907382,
+        "mean_p_new_affected_60m": 0.0740305914423633,
+        "mean_uncertainty_30m": 0.4745988712752759,
+        "mean_uncertainty_60m": 0.555636957212776
+      },
+      "30": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.07465518498083087,
+        "mean_p_affected_now": 0.18137411359507766,
+        "mean_p_new_affected_30m": 0.036421525989095885,
+        "mean_p_new_affected_60m": 0.06955332346238194,
+        "mean_uncertainty_30m": 0.5860582213669734,
+        "mean_uncertainty_60m": 0.69776551303364
+      },
+      "42": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.08426546430277748,
+        "mean_p_affected_now": 0.22163112924144762,
+        "mean_p_new_affected_30m": 0.03917659472375937,
+        "mean_p_new_affected_60m": 0.06829751535097922,
+        "mean_uncertainty_30m": 0.567272752680188,
+        "mean_uncertainty_60m": 0.6734495837348754
+      },
+      "54": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.08967848038644012,
+        "mean_p_affected_now": 0.26216171278044204,
+        "mean_p_new_affected_30m": 0.03426338155749603,
+        "mean_p_new_affected_60m": 0.0652593075621376,
+        "mean_uncertainty_30m": 0.5820744915225309,
+        "mean_uncertainty_60m": 0.6936646526553434
+      },
+      "66": {
+        "rows": 4096,
+        "duplicate_cells": 0,
+        "non_burnable_violations": 0,
+        "already_affected_violations": 0,
+        "horizon_monotonic_ok": true,
+        "mean_p_burning_now": 0.09226824927214783,
+        "mean_p_affected_now": 0.29749860111660076,
+        "mean_p_new_affected_30m": 0.03292748294418264,
+        "mean_p_new_affected_60m": 0.061572351155309755,
+        "mean_uncertainty_30m": 0.5557859250143864,
+        "mean_uncertainty_60m": 0.661225150274803
+      }
+    }
+  }
+}

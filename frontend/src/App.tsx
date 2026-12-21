@@ -3,6 +3,7 @@ import { BackendSettingsModal } from './components/BackendSettingsModal';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { DatasetExplorer } from './pages/DatasetExplorer';
+import { BlackoutCommandCenter } from './pages/BlackoutCommandCenter';
 import { FirefightingUnits } from './pages/FirefightingUnits';
 import { LiveSimulation } from './pages/LiveSimulation';
 import { Overview } from './pages/Overview';
@@ -14,15 +15,21 @@ import {
   getDefaultDatasetRef,
 } from './services/api';
 import { datasetService } from './services/datasetService';
-import { runLiveDatasetAnalysis } from './services/liveDatasetService';
+import {
+  runLiveDatasetAnalysis,
+  mapAnalyzeResponseToMetadata,
+} from './services/liveDatasetService';
 import {
   LiveSimulationController,
   createDefaultLiveRunParams,
   createEmptyLiveSimulationState,
 } from './services/liveSimulationClient';
 import { simulationService } from './services/simulationService';
+import { deriveMlStatus } from './utils/mlStatus';
 import {
   ApiCapabilitiesResponse,
+  ApiDatasetListEntry,
+  ApiDatasetUploadResponse,
   ApiHealthResponse,
   BackendConnectionConfig,
   BackendErrorInfo,
@@ -76,6 +83,8 @@ export default function App() {
   const [liveDatasetMeta, setLiveDatasetMeta] = useState<DatasetMetadata | null>(null);
   const [liveDatasetRef, setLiveDatasetRef] = useState<string>(() => getDefaultDatasetRef());
   const [isAnalyzingDataset, setIsAnalyzingDataset] = useState(false);
+  const [availableDatasets, setAvailableDatasets] = useState<ApiDatasetListEntry[]>([]);
+  const [lastUploadResult, setLastUploadResult] = useState<ApiDatasetUploadResponse | null>(null);
 
   const liveCtrlRef = useRef<LiveSimulationController | null>(null);
   if (!liveCtrlRef.current) {
@@ -118,10 +127,10 @@ export default function App() {
     },
     {
       id: 'init-ml',
-      title: 'Live Simulation is Physics-Only',
-      detail: 'ML inference is not wired into live simulations (`p_ml = null`).',
+      title: 'ML Inference Sidecar Status',
+      detail: 'When Live Mode connects, runtime ML availability and per-cell p_ml scoring are read from /health and simulation events (synthetic-data-trained; p_combined = null).',
       timeLabel: 'Model',
-      severity: 'warning',
+      severity: 'info',
       read: false,
     },
   ]);
@@ -131,15 +140,17 @@ export default function App() {
     setConnectionState('connecting');
     setLastError(null);
 
-    const [healthRes, capRes] = await Promise.all([
+    const [healthRes, capRes, dsRes] = await Promise.all([
       firelineApi.checkHealth(),
       firelineApi.getCapabilities(),
+      firelineApi.listDatasets(),
     ]);
     setLastCheckedAt(new Date().toLocaleTimeString());
 
     if (healthRes.source !== 'live' || !healthRes.data) {
       setLiveHealth(null);
       setLiveCapabilities(null);
+      setAvailableDatasets([]);
       setLastError(healthRes.error);
       setConnectionState('disconnected');
       setIsCheckingBackend(false);
@@ -148,6 +159,9 @@ export default function App() {
 
     setLiveHealth(healthRes.data);
     setLiveCapabilities(capRes.source === 'live' ? capRes.data : null);
+    if (dsRes.source === 'live' && dsRes.data) {
+      setAvailableDatasets([...dsRes.data.uploads, ...dsRes.data.builtins]);
+    }
     setConnectionState('connected');
     setLastError(capRes.error);
     setIsCheckingBackend(false);
@@ -194,6 +208,44 @@ export default function App() {
         return;
       }
       setLiveDatasetMeta(res.data);
+    },
+    []
+  );
+
+  const handleBackendUploaded = useCallback((result: ApiDatasetUploadResponse) => {
+    setLastUploadResult(result);
+    setLiveDatasetRef(result.dataset_ref);
+    if (result.analysis) {
+      setLiveDatasetMeta(mapAnalyzeResponseToMetadata(result.analysis));
+    }
+    void firelineApi.listDatasets().then((dsRes) => {
+      if (dsRes.source === 'live' && dsRes.data) {
+        setAvailableDatasets([...dsRes.data.uploads, ...dsRes.data.builtins]);
+      }
+    });
+  }, []);
+
+  const handleUseUploadedForSimulation = useCallback(
+    (environmentRef: string, dataSource: 'synthetic' | 'official', label: string) => {
+      setLiveParams((prev) => ({
+        ...prev,
+        environmentRef,
+        dataSource,
+      }));
+      liveCtrlRef.current?.reset();
+      setLiveFrameIndex(0);
+      setNotifications((prev) => [
+        {
+          id: `env-switch-${Date.now()}`,
+          title: 'Active Simulation Environment Updated',
+          detail: `Now targeting uploaded dataset "${label}" (${environmentRef}).`,
+          timeLabel: 'Just now',
+          severity: 'info',
+          read: false,
+        },
+        ...prev,
+      ]);
+      setActivePage('simulation');
     },
     []
   );
@@ -260,14 +312,21 @@ export default function App() {
       ? liveDatasetMeta?.totalRecords ?? null
       : demoDatasetMeta.totalRecords;
 
+  const derivedMlStatus = useMemo(
+    () => deriveMlStatus(dataMode, liveHealth, liveState),
+    [dataMode, liveHealth, liveState]
+  );
+
   const predictionPayload: PredictionPayload | null = useMemo(() => {
     if (dataMode === 'live') {
       if (liveState.latestFrontCells.length === 0) return null;
       return {
         source: 'live',
-        modelType: 'physics_only',
-        modelName: 'FireSimulator physics approximation (p_ml = null)',
-        note: 'Physics-only next-step ignition probabilities. Live ML inference is unavailable.',
+        modelType: derivedMlStatus.mlPredictionsProduced ? 'trained_ml' : 'physics_only',
+        modelName: derivedMlStatus.mlPredictionsProduced
+          ? `FireSimulator + ${derivedMlStatus.modelId ?? 'gb_regularized'} (${derivedMlStatus.probabilityMode})`
+          : `FireSimulator physics approximation (${derivedMlStatus.probabilityMode})`,
+        note: `${derivedMlStatus.summaryText} ${derivedMlStatus.disclaimer}`,
         timestep: liveState.currentStep,
         scenarioId: liveState.simulationId,
         factors: [],
@@ -283,7 +342,7 @@ export default function App() {
           pMl: cell.p_ml,
           pCombined: cell.p_combined,
         })),
-        mlAvailableInLiveSim: false,
+        mlAvailableInLiveSim: derivedMlStatus.mlPredictionsProduced,
       };
     }
     const frame = simulationService.getDemoFrame(activeScenarioId, demoStep);
@@ -427,6 +486,7 @@ export default function App() {
               isRetrying={isCheckingBackend}
               health={liveHealth}
               liveState={liveState}
+              mlStatus={derivedMlStatus}
               onRetryBackend={() => void checkLiveBackend()}
               onOpenSettings={() => setSettingsOpen(true)}
               onSwitchToDemo={handleSwitchToDemo}
@@ -455,8 +515,10 @@ export default function App() {
               isConnected={connectionState === 'connected'}
               isRetrying={isCheckingBackend}
               availableStrategies={liveCapabilities?.available_simulation_strategies ?? []}
+              availableEnvironments={availableDatasets}
               liveParams={liveParams}
               liveState={liveState}
+              mlStatus={derivedMlStatus}
               liveFrameIndex={liveFrameIndex}
               onChangeLiveParams={(patch) => setLiveParams((prev) => ({ ...prev, ...patch }))}
               onStartLiveRun={handleStartLiveRun}
@@ -501,6 +563,7 @@ export default function App() {
               isConnected={connectionState === 'connected'}
               isRetrying={isCheckingBackend}
               liveState={liveState}
+              mlStatus={derivedMlStatus}
               onRetryBackend={() => void checkLiveBackend()}
               onOpenSettings={() => setSettingsOpen(true)}
               onSwitchToDemo={handleSwitchToDemo}
@@ -542,11 +605,27 @@ export default function App() {
               mode={dataMode}
               liveMetadata={liveDatasetMeta}
               liveDatasetRef={liveDatasetRef}
+              activeUploadResult={lastUploadResult}
               isAnalyzing={isAnalyzingDataset}
               onAnalyzeLiveDataset={(ref, src) => void handleAnalyzeLiveDataset(ref, src)}
+              onBackendUploaded={handleBackendUploaded}
+              onUseForSimulation={handleUseUploadedForSimulation}
+              onClearBackendUpload={() => setLastUploadResult(null)}
               backendError={lastError}
               isConnected={connectionState === 'connected'}
               isRetrying={isCheckingBackend}
+              onRetryBackend={() => void checkLiveBackend()}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onSwitchToDemo={handleSwitchToDemo}
+            />
+          )}
+
+          {activePage === 'blackout' && (
+            <BlackoutCommandCenter
+              mode={dataMode}
+              isConnected={connectionState === 'connected'}
+              isRetrying={isCheckingBackend}
+              backendError={lastError}
               onRetryBackend={() => void checkLiveBackend()}
               onOpenSettings={() => setSettingsOpen(true)}
               onSwitchToDemo={handleSwitchToDemo}

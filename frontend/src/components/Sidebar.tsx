@@ -8,6 +8,7 @@ import {
   Flame,
   LayoutDashboard,
   Radar,
+  ShieldAlert,
   Truck,
   X,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; icon: React.FC<{ className?:
   { id: 'units', label: 'Firefighting Units', icon: Truck },
   { id: 'performance', label: 'Performance Analysis', icon: BarChart3 },
   { id: 'dataset', label: 'Dataset Explorer', icon: Database },
+  { id: 'blackout', label: 'BLACKOUT Command Center', icon: ShieldAlert },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({

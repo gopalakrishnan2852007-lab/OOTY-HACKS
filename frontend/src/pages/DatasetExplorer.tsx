@@ -17,14 +17,28 @@ import { DemoNotice } from '../components/DemoNotice';
 import { LoadingState } from '../components/LoadingState';
 import { MetricCard } from '../components/MetricCard';
 import { datasetService, filterDynamicRows } from '../services/datasetService';
-import { BackendErrorInfo, DataMode, DatasetMetadata, DatasetRow } from '../types';
+import {
+  ApiDatasetUploadResponse,
+  BackendErrorInfo,
+  DataMode,
+  DatasetMetadata,
+  DatasetRow,
+} from '../types';
 
 interface DatasetExplorerProps {
   mode: DataMode;
   liveMetadata: DatasetMetadata | null;
   liveDatasetRef: string;
+  activeUploadResult?: ApiDatasetUploadResponse | null;
   isAnalyzing: boolean;
   onAnalyzeLiveDataset: (datasetRef: string, dataSource: 'synthetic' | 'official') => void;
+  onBackendUploaded?: (result: ApiDatasetUploadResponse) => void;
+  onUseForSimulation?: (
+    environmentRef: string,
+    dataSource: 'synthetic' | 'official',
+    label: string
+  ) => void;
+  onClearBackendUpload?: () => void;
   backendError: BackendErrorInfo | null;
   isConnected: boolean;
   isRetrying: boolean;
@@ -37,8 +51,12 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({
   mode,
   liveMetadata,
   liveDatasetRef,
+  activeUploadResult = null,
   isAnalyzing,
   onAnalyzeLiveDataset,
+  onBackendUploaded,
+  onUseForSimulation,
+  onClearBackendUpload,
   backendError,
   isConnected,
   isRetrying,
@@ -85,7 +103,10 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({
     return (
       <div className="space-y-5">
         <DatasetUploadPanel
+          mode={mode}
+          isConnected={isConnected}
           activeUploadName={null}
+          activeUploadResult={null}
           onDatasetLoaded={(m, r) => {
             setUploadedMetadata(m);
             setUploadedRows(r);
@@ -202,7 +223,10 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({
       )}
 
       <DatasetUploadPanel
+        mode={mode}
+        isConnected={isConnected}
         activeUploadName={isUsingUpload ? uploadedMetadata!.datasetName : null}
+        activeUploadResult={mode === 'live' ? activeUploadResult : null}
         onDatasetLoaded={(m, r) => {
           setUploadedMetadata(m);
           setUploadedRows(r);
@@ -210,12 +234,15 @@ export const DatasetExplorer: React.FC<DatasetExplorerProps> = ({
           setLabelFilter('all');
           setScenarioFilter('all');
         }}
+        onBackendUploaded={onBackendUploaded}
+        onUseForSimulation={onUseForSimulation}
         onClearUpload={() => {
           setUploadedMetadata(null);
           setUploadedRows(null);
           setSearch('');
           setLabelFilter('all');
           setScenarioFilter('all');
+          onClearBackendUpload?.();
         }}
       />
 

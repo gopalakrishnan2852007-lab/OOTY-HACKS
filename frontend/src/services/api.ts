@@ -2,6 +2,8 @@ import {
   ApiAnalyzeRequest,
   ApiAnalyzeResponse,
   ApiCapabilitiesResponse,
+  ApiDatasetListResponse,
+  ApiDatasetUploadResponse,
   ApiHealthResponse,
   ApiSimulationAcceptedResponse,
   ApiSimulationRequest,
@@ -34,11 +36,17 @@ const STORAGE_KEY = 'fireline_backend_config_v3';
 export const REAL_ENDPOINT_LABELS: Record<RealEndpointKey, string> = {
   health: 'GET /health',
   capabilities: 'GET /capabilities',
+  datasets: 'GET /datasets',
+  datasetUpload: 'POST /datasets/upload',
   analyze: 'POST /analyze',
   simulate: 'POST /simulate',
   simulationStatus: 'GET /simulation/{id}/status',
   simulationResult: 'GET /simulation/{id}/result',
   simulationWs: 'WS /ws/simulation/{id}',
+  blackoutSummary: 'GET /blackout/summary',
+  blackoutCheckpoint: 'GET /blackout/scenario/{id}/checkpoint/{step}',
+  blackoutRun: 'POST /blackout/run',
+  blackoutRunStatus: 'GET /blackout/run/{job_id}/status',
 };
 
 export const TOTAL_REAL_ENDPOINTS = Object.keys(REAL_ENDPOINT_LABELS).length;
@@ -341,6 +349,123 @@ export const firelineApi = {
 
   getCapabilities: (signal?: AbortSignal) =>
     firelineApi.request<ApiCapabilitiesResponse>('capabilities', '/capabilities', { signal }),
+
+  listDatasets: (signal?: AbortSignal) =>
+    firelineApi.request<ApiDatasetListResponse>('datasets', '/datasets', { signal }),
+
+  uploadDataset: (
+    file: File,
+    options?: {
+      dataSource?: 'synthetic' | 'official';
+      schemaMappingJson?: string;
+      availableTeams?: number | null;
+      onProgress?: (percent: number) => void;
+    }
+  ): Promise<ProviderResult<ApiDatasetUploadResponse>> => {
+    const baseUrl = currentConfig.baseUrl.trim();
+    if (!baseUrl || !isValidHttpUrl(baseUrl)) {
+      return Promise.resolve({
+        source: 'unavailable',
+        data: null,
+        error: makeBackendError(
+          'NOT_CONFIGURED',
+          'Backend Base URL must be a valid http:// or https:// URL (e.g. http://localhost:8000).',
+          'datasetUpload'
+        ),
+      });
+    }
+
+    return new Promise((resolve) => {
+      const xhr = new XMLHttpRequest();
+      const targetUrl = buildHttpUrl(baseUrl, '/datasets/upload');
+      xhr.open('POST', targetUrl, true);
+      xhr.timeout = Math.max(currentConfig.timeoutMs, 60000);
+      xhr.setRequestHeader('Accept', 'application/json');
+
+      if (options?.onProgress) {
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && ev.total > 0) {
+            options.onProgress!(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+          }
+        };
+      }
+
+      xhr.onload = () => {
+        const contentType = xhr.getResponseHeader('content-type') ?? '';
+        let parsed: Record<string, unknown> | null = null;
+        if (contentType.includes('application/json') && xhr.responseText) {
+          try {
+            parsed = JSON.parse(xhr.responseText) as Record<string, unknown>;
+          } catch {
+            parsed = null;
+          }
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && parsed) {
+          options?.onProgress?.(100);
+          resolve({
+            source: 'live',
+            data: parsed as unknown as ApiDatasetUploadResponse,
+            error: null,
+          });
+          return;
+        }
+        const errMsg =
+          (parsed && typeof parsed.message === 'string' && parsed.message.trim())
+            ? parsed.message
+            : `Backend returned HTTP ${xhr.status} (${xhr.statusText || 'Upload failed'}) for POST /datasets/upload.`;
+        const errCode: BackendErrorInfo['code'] =
+          xhr.status === 422 ? 'VALIDATION_ERROR' : 'HTTP_ERROR';
+        resolve({
+          source: 'unavailable',
+          data: null,
+          error: makeBackendError(
+            errCode,
+            errMsg,
+            'datasetUpload',
+            xhr.status,
+            parsed?.details && typeof parsed.details === 'object'
+              ? (parsed.details as Record<string, unknown>)
+              : undefined
+          ),
+        });
+      };
+
+      xhr.ontimeout = () => {
+        resolve({
+          source: 'unavailable',
+          data: null,
+          error: makeBackendError(
+            'TIMEOUT',
+            'Dataset upload timed out waiting for backend processing.',
+            'datasetUpload'
+          ),
+        });
+      };
+
+      xhr.onerror = () => {
+        resolve({
+          source: 'unavailable',
+          data: null,
+          error: makeBackendError(
+            'NETWORK_ERROR',
+            `Cannot reach FIRELINE backend at ${baseUrl} for POST /datasets/upload. Verify FastAPI is running and CORS allows this origin.`,
+            'datasetUpload'
+          ),
+        });
+      };
+
+      const form = new FormData();
+      form.append('file', file, file.name);
+      form.append('data_source', options?.dataSource ?? 'official');
+      if (options?.schemaMappingJson && options.schemaMappingJson.trim()) {
+        form.append('schema_mapping', options.schemaMappingJson.trim());
+      }
+      if (options?.availableTeams !== undefined && options.availableTeams !== null) {
+        form.append('available_teams', String(options.availableTeams));
+      }
+      xhr.send(form);
+    });
+  },
 
   analyzeDataset: (payload: ApiAnalyzeRequest, signal?: AbortSignal) =>
     firelineApi.request<ApiAnalyzeResponse>('analyze', '/analyze', {

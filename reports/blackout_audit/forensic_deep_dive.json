@@ -1,0 +1,540 @@
+{
+  "terrain_deep": {
+    "total_rows": 4186,
+    "exact_dedup_rows": 4096,
+    "conflicting_cell_id_after_dedup": 0,
+    "x_m_mod_100_nonzero": 0,
+    "y_m_mod_100_nonzero": 0,
+    "cid_equals_row_x_64_plus_col_pct": 1.0,
+    "cid_equals_col_x_64_plus_row_pct": 0.015625,
+    "unique_cell_ids_covering_0_4095": true,
+    "elev_m_stats_unit_m": {
+      "count": 3916,
+      "min": 1482.14,
+      "median": 1968.3,
+      "max": 2343.32
+    },
+    "elev_m_stats_unit_ft_converted": {
+      "count": 180,
+      "min": 1546.92,
+      "median": 1977.09,
+      "max": 2333.89
+    },
+    "fuel_density_unique_stats": {
+      "sentinel_neg999": 70,
+      "negative_other": 0,
+      "gt_1": 0,
+      "zero": 0,
+      "valid_min": 0.1,
+      "valid_max": 1.0
+    },
+    "fuel_moisture_na_unique": 130,
+    "fuel_moisture_neg999_unique": 0,
+    "land_cover_unique": {
+      "forest": 1870,
+      "grass": 1015,
+      "shrub": 1005,
+      "rock": 206
+    },
+    "fuel_density_by_land_cover": {
+      "forest": {
+        "count": 1870,
+        "neg999": 27,
+        "zero": 0,
+        "valid_min": 0.101,
+        "valid_max": 1.0
+      },
+      "grass": {
+        "count": 1015,
+        "neg999": 16,
+        "zero": 0,
+        "valid_min": 0.1,
+        "valid_max": 0.999
+      },
+      "rock": {
+        "count": 206,
+        "neg999": 4,
+        "zero": 0,
+        "valid_min": 0.101,
+        "valid_max": 0.993
+      },
+      "shrub": {
+        "count": 1005,
+        "neg999": 23,
+        "zero": 0,
+        "valid_min": 0.101,
+        "valid_max": 1.0
+      }
+    }
+  },
+  "terrain_vs_burnable": {
+    "crosstab": {
+      "forest_burnable_1": 1870,
+      "grass_burnable_1": 1015,
+      "rock_burnable_0": 206,
+      "shrub_burnable_1": 1005
+    },
+    "non_burnable_total": 206,
+    "rock_total": 206
+  },
+  "thermal_deep": {
+    "total_rows": 60533,
+    "exact_dedup_rows": 59179,
+    "pid_dups_after_exact_dedup": 0,
+    "na_values": 1923,
+    "sentinel_neg999": 2049,
+    "outlier_lt_0_norm": 356,
+    "outlier_gt_1_norm": 684,
+    "outlier_raw_value_counts_top10": {
+      "fraction:-0.35": 202,
+      "pct:135.0": 179,
+      "fraction:1.9": 172,
+      "fraction:1.35": 168,
+      "pct:190.0": 165,
+      "pct:-35.0": 154
+    },
+    "clean_norm_min": 0.0,
+    "clean_norm_max": 1.0,
+    "unit_by_source": {
+      "DRONE_A": {
+        "fraction": 7353,
+        "pct": 6282
+      },
+      "DRONE_B": {
+        "fraction": 7305,
+        "pct": 6105
+      },
+      "GROUND_A": {
+        "fraction": 10042,
+        "pct": 8450
+      },
+      "SAT_A": {
+        "fraction": 7317,
+        "pct": 6325
+      }
+    },
+    "multi_valid_obs_same_cell_event_step": 1675,
+    "major_conflicts_diff_ge_0_30": 472,
+    "cal01_source_accuracy_diagnostic": {
+      "DRONE_A": {
+        "matched_rows": 553,
+        "clean_rows": 544,
+        "outlier_gt1_or_lt0": 9,
+        "mean_norm_when_burning": 0.7641,
+        "mean_norm_when_affected": 0.3613,
+        "mean_norm_when_unaffected": 0.1929,
+        "corr_with_burning_now": 0.5604,
+        "corr_with_affected_now": 0.3235,
+        "mean_quality_when_error_gt_0_3": 0.7846,
+        "mean_quality_when_error_le_0_3": 0.7935,
+        "fp_rate_norm_ge_05_on_unaffected": 0.0766,
+        "tp_rate_norm_ge_05_on_burning": 0.913
+      },
+      "DRONE_B": {
+        "matched_rows": 538,
+        "clean_rows": 529,
+        "outlier_gt1_or_lt0": 9,
+        "mean_norm_when_burning": 0.7834,
+        "mean_norm_when_affected": 0.3802,
+        "mean_norm_when_unaffected": 0.2406,
+        "corr_with_burning_now": 0.5215,
+        "corr_with_affected_now": 0.2577,
+        "mean_quality_when_error_gt_0_3": 0.7138,
+        "mean_quality_when_error_le_0_3": 0.7635,
+        "fp_rate_norm_ge_05_on_unaffected": 0.1394,
+        "tp_rate_norm_ge_05_on_burning": 0.881
+      },
+      "GROUND_A": {
+        "matched_rows": 393,
+        "clean_rows": 379,
+        "outlier_gt1_or_lt0": 14,
+        "mean_norm_when_burning": 0.7864,
+        "mean_norm_when_affected": 0.3398,
+        "mean_norm_when_unaffected": 0.1833,
+        "corr_with_burning_now": 0.5365,
+        "corr_with_affected_now": 0.276,
+        "mean_quality_when_error_gt_0_3": 0.783,
+        "mean_quality_when_error_le_0_3": 0.7542,
+        "fp_rate_norm_ge_05_on_unaffected": 0.0751,
+        "tp_rate_norm_ge_05_on_burning": 1.0
+      },
+      "SAT_A": {
+        "matched_rows": 834,
+        "clean_rows": 825,
+        "outlier_gt1_or_lt0": 9,
+        "mean_norm_when_burning": 0.738,
+        "mean_norm_when_affected": 0.3955,
+        "mean_norm_when_unaffected": 0.1997,
+        "corr_with_burning_now": 0.4711,
+        "corr_with_affected_now": 0.3495,
+        "mean_quality_when_error_gt_0_3": 0.7847,
+        "mean_quality_when_error_le_0_3": 0.7876,
+        "fp_rate_norm_ge_05_on_unaffected": 0.0829,
+        "tp_rate_norm_ge_05_on_burning": 0.9107
+      }
+    },
+    "causal_coverage_by_cutoff": {
+      "BLIND01": {
+        "18": {
+          "valid_packets_available": 4542,
+          "unique_cells_covered": 2164,
+          "pct_grid_covered": 52.83,
+          "future_event_leak_packets": 0
+        },
+        "30": {
+          "valid_packets_available": 7289,
+          "unique_cells_covered": 2579,
+          "pct_grid_covered": 62.96,
+          "future_event_leak_packets": 0
+        },
+        "42": {
+          "valid_packets_available": 9756,
+          "unique_cells_covered": 2805,
+          "pct_grid_covered": 68.48,
+          "future_event_leak_packets": 0
+        },
+        "54": {
+          "valid_packets_available": 12652,
+          "unique_cells_covered": 3069,
+          "pct_grid_covered": 74.93,
+          "future_event_leak_packets": 0
+        },
+        "66": {
+          "valid_packets_available": 15652,
+          "unique_cells_covered": 3253,
+          "pct_grid_covered": 79.42,
+          "future_event_leak_packets": 0
+        }
+      },
+      "BLIND02": {
+        "18": {
+          "valid_packets_available": 4554,
+          "unique_cells_covered": 2132,
+          "pct_grid_covered": 52.05,
+          "future_event_leak_packets": 0
+        },
+        "30": {
+          "valid_packets_available": 7294,
+          "unique_cells_covered": 2555,
+          "pct_grid_covered": 62.38,
+          "future_event_leak_packets": 0
+        },
+        "42": {
+          "valid_packets_available": 9813,
+          "unique_cells_covered": 2774,
+          "pct_grid_covered": 67.72,
+          "future_event_leak_packets": 0
+        },
+        "54": {
+          "valid_packets_available": 12688,
+          "unique_cells_covered": 3016,
+          "pct_grid_covered": 73.63,
+          "future_event_leak_packets": 0
+        },
+        "66": {
+          "valid_packets_available": 15695,
+          "unique_cells_covered": 3230,
+          "pct_grid_covered": 78.86,
+          "future_event_leak_packets": 0
+        }
+      },
+      "CAL01": {
+        "18": {
+          "valid_packets_available": 4550,
+          "unique_cells_covered": 2126,
+          "pct_grid_covered": 51.9,
+          "future_event_leak_packets": 0
+        },
+        "30": {
+          "valid_packets_available": 7184,
+          "unique_cells_covered": 2558,
+          "pct_grid_covered": 62.45,
+          "future_event_leak_packets": 0
+        },
+        "42": {
+          "valid_packets_available": 9748,
+          "unique_cells_covered": 2802,
+          "pct_grid_covered": 68.41,
+          "future_event_leak_packets": 0
+        },
+        "54": {
+          "valid_packets_available": 12634,
+          "unique_cells_covered": 3061,
+          "pct_grid_covered": 74.73,
+          "future_event_leak_packets": 0
+        },
+        "66": {
+          "valid_packets_available": 15665,
+          "unique_cells_covered": 3277,
+          "pct_grid_covered": 80.0,
+          "future_event_leak_packets": 0
+        }
+      }
+    },
+    "bad_cell_id_format": 0,
+    "cell_id_oob": 0,
+    "quality_hint_exact_zero_count": 20,
+    "quality_hint_exact_one_count": 10987,
+    "quality_hint_gt_05_on_outlier_pct": 91.54
+  },
+  "weather_deep": {
+    "exact_dedup_rows": 3916,
+    "pid_dups_after_exact_dedup": 0,
+    "speed_unit_counts": {
+      "km/h": 1972,
+      "m/s": 1944
+    },
+    "wind_speed_neg999": 52,
+    "wind_speed_na": 177,
+    "wind_speed_extreme_gt_40ms": 78,
+    "wind_speed_extreme_values_top": {
+      "m/s:95.0": 21,
+      "km/h:198.0": 19,
+      "km/h:342.0": 19,
+      "m/s:55.0": 19
+    },
+    "wind_from_deg_neg999": 57,
+    "wind_from_deg_na": 157,
+    "wind_from_deg_gt_360": 87,
+    "wind_from_deg_gt_360_values": {
+      "400.0": 50,
+      "721.0": 37
+    },
+    "temp_c_neg999": 56,
+    "temp_c_na": 192,
+    "temp_c_clean_min_max": [
+      17.25,
+      33.92
+    ],
+    "humidity_pct_neg999": 61,
+    "humidity_pct_na": 159,
+    "humidity_pct_gt_100": 55,
+    "humidity_pct_gt_100_values": {
+      "145.0": 55
+    },
+    "wind_shift_by_scenario": {
+      "BLIND01": {
+        "early_0_24": {
+          "n": 398,
+          "mean_ws_ms": 7.36,
+          "circ_mean_from_deg": 78.5,
+          "min_deg": 1.8,
+          "max_deg": 356.3
+        },
+        "mid_27_48": {
+          "n": 291,
+          "mean_ws_ms": 10.27,
+          "circ_mean_from_deg": 244.2,
+          "min_deg": 0.3,
+          "max_deg": 352.7
+        },
+        "late_51_72": {
+          "n": 397,
+          "mean_ws_ms": 7.91,
+          "circ_mean_from_deg": 149.0,
+          "min_deg": 26.3,
+          "max_deg": 352.4
+        }
+      },
+      "BLIND02": {
+        "early_0_24": {
+          "n": 380,
+          "mean_ws_ms": 7.67,
+          "circ_mean_from_deg": 64.7,
+          "min_deg": 0.5,
+          "max_deg": 355.6
+        },
+        "mid_27_48": {
+          "n": 298,
+          "mean_ws_ms": 10.07,
+          "circ_mean_from_deg": 309.5,
+          "min_deg": 1.0,
+          "max_deg": 359.4
+        },
+        "late_51_72": {
+          "n": 406,
+          "mean_ws_ms": 7.92,
+          "circ_mean_from_deg": 172.9,
+          "min_deg": 0.1,
+          "max_deg": 351.9
+        }
+      },
+      "CAL01": {
+        "early_0_24": {
+          "n": 390,
+          "mean_ws_ms": 7.35,
+          "circ_mean_from_deg": 82.2,
+          "min_deg": 21.1,
+          "max_deg": 335.5
+        },
+        "mid_27_48": {
+          "n": 301,
+          "mean_ws_ms": 10.29,
+          "circ_mean_from_deg": 187.6,
+          "min_deg": 4.7,
+          "max_deg": 358.8
+        },
+        "late_51_72": {
+          "n": 394,
+          "mean_ws_ms": 8.07,
+          "circ_mean_from_deg": 27.7,
+          "min_deg": 1.1,
+          "max_deg": 359.0
+        }
+      }
+    },
+    "core_weather_neg999_any": 0,
+    "core_weather_exact_dups": 35,
+    "core_weather_unique_stations": 64,
+    "weather_packets_unique_stations": 64
+  },
+  "truth_deep": {
+    "by_cutoff_step": {
+      "18": {
+        "rows": 4096,
+        "burning_now": 94,
+        "affected_now": 170,
+        "new_affected_3": 73,
+        "new_affected_6": 172,
+        "burnable": 3890,
+        "affected_now_on_non_burnable": 0
+      },
+      "30": {
+        "rows": 4096,
+        "burning_now": 209,
+        "affected_now": 569,
+        "new_affected_3": 127,
+        "new_affected_6": 275,
+        "burnable": 3890,
+        "affected_now_on_non_burnable": 0
+      },
+      "42": {
+        "rows": 4096,
+        "burning_now": 338,
+        "affected_now": 1211,
+        "new_affected_3": 229,
+        "new_affected_6": 415,
+        "burnable": 3890,
+        "affected_now_on_non_burnable": 0
+      },
+      "54": {
+        "rows": 4096,
+        "burning_now": 404,
+        "affected_now": 2060,
+        "new_affected_3": 226,
+        "new_affected_6": 422,
+        "burnable": 3890,
+        "affected_now_on_non_burnable": 0
+      },
+      "66": {
+        "rows": 4096,
+        "burning_now": 398,
+        "affected_now": 2920,
+        "new_affected_3": 242,
+        "new_affected_6": 409,
+        "burnable": 3890,
+        "affected_now_on_non_burnable": 0
+      }
+    },
+    "burning_now_gt_affected_now": 0,
+    "new_affected_3_when_already_affected": 0,
+    "new_affected_6_when_already_affected": 0,
+    "new_affected_3_gt_new_affected_6": 0,
+    "new_affected_3_on_non_burnable": 0,
+    "new_affected_6_on_non_burnable": 0,
+    "affected_now_monotonicity_violations": 0
+  },
+  "resources_mapped": [
+    {
+      "unit_id": "U1",
+      "start_cell": "C0000",
+      "row": 0,
+      "col": 0,
+      "speed_m_per_min": 90,
+      "speed_cells_per_10min_step": 9.0,
+      "capacity_cells": 8,
+      "cooldown_min": 30,
+      "cooldown_steps_exact": 3.0,
+      "cooldown_steps_ceil": 3
+    },
+    {
+      "unit_id": "U2",
+      "start_cell": "C0063",
+      "row": 0,
+      "col": 63,
+      "speed_m_per_min": 80,
+      "speed_cells_per_10min_step": 8.0,
+      "capacity_cells": 10,
+      "cooldown_min": 40,
+      "cooldown_steps_exact": 4.0,
+      "cooldown_steps_ceil": 4
+    },
+    {
+      "unit_id": "U3",
+      "start_cell": "C4032",
+      "row": 63,
+      "col": 0,
+      "speed_m_per_min": 70,
+      "speed_cells_per_10min_step": 7.0,
+      "capacity_cells": 12,
+      "cooldown_min": 45,
+      "cooldown_steps_exact": 4.5,
+      "cooldown_steps_ceil": 5
+    },
+    {
+      "unit_id": "U4",
+      "start_cell": "C4095",
+      "row": 63,
+      "col": 63,
+      "speed_m_per_min": 100,
+      "speed_cells_per_10min_step": 10.0,
+      "capacity_cells": 6,
+      "cooldown_min": 25,
+      "cooldown_steps_exact": 2.5,
+      "cooldown_steps_ceil": 3
+    },
+    {
+      "unit_id": "U5",
+      "start_cell": "C0032",
+      "row": 0,
+      "col": 32,
+      "speed_m_per_min": 60,
+      "speed_cells_per_10min_step": 6.0,
+      "capacity_cells": 14,
+      "cooldown_min": 50,
+      "cooldown_steps_exact": 5.0,
+      "cooldown_steps_ceil": 5
+    },
+    {
+      "unit_id": "U6",
+      "start_cell": "C2048",
+      "row": 32,
+      "col": 0,
+      "speed_m_per_min": 85,
+      "speed_cells_per_10min_step": 8.5,
+      "capacity_cells": 9,
+      "cooldown_min": 35,
+      "cooldown_steps_exact": 3.5,
+      "cooldown_steps_ceil": 4
+    }
+  ],
+  "ignition_cell_C2015": {
+    "row": 31,
+    "col": 31,
+    "x_m": 3100,
+    "y_m": 3100,
+    "terrain_row": [
+      {
+        "cell_id": "C2015",
+        "x_m": 3100,
+        "y_m": 3100,
+        "elevation": 1969.13,
+        "elevation_unit": "m",
+        "fuel_density": 0.361,
+        "fuel_moisture": 0.256,
+        "land_cover": "forest",
+        "elev_m": 1969.13
+      }
+    ]
+  }
+}

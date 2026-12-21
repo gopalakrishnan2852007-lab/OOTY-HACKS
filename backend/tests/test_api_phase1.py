@@ -99,7 +99,8 @@ class TestAPIPhase1(unittest.TestCase):
         self.assertFalse(body_inv["ml_model"]["available"])
         self.assertEqual(body_inv["ml_model"]["status"], "invalid_artifact")
 
-        # Valid metadata + non-empty artifact -> reports synthetic_artifact_present
+        # Valid metadata + non-empty unparseable/blocked artifact -> distinguishes
+        # artifact presence from runtime loadability (never reports available=True falsely)
         meta = {
             "model_id": "test_mock_model",
             "family": "LogisticRegression",
@@ -113,8 +114,10 @@ class TestAPIPhase1(unittest.TestCase):
         )
         status_ok, body_ok = _asgi_request(self.app, "GET", "/health")
         self.assertEqual(status_ok, 200)
-        self.assertTrue(body_ok["ml_model"]["available"])
-        self.assertEqual(body_ok["ml_model"]["status"], "synthetic_artifact_present")
+        self.assertFalse(body_ok["ml_model"]["available"])
+        self.assertEqual(body_ok["ml_model"]["status"], "artifact_present_runtime_unavailable")
+        self.assertTrue(body_ok["ml_model"]["details"]["artifact_present"])
+        self.assertFalse(body_ok["ml_model"]["details"]["runtime_loadable"])
         self.assertTrue(body_ok["ml_model"]["details"]["is_synthetic"])
 
     def test_3_capabilities_distinguishes_implemented_vs_planned(self) -> None:
