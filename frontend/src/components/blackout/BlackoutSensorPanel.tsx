@@ -31,9 +31,14 @@ export const BlackoutSensorPanel: React.FC<BlackoutSensorPanelProps> = ({ data }
           </div>
         </div>
         <div className="bg-[#0b1120] border border-[#1f2937] rounded-lg p-2.5">
-          <div className="text-[#94a3b8]">Unobserved Cells</div>
+          <div className="text-[#94a3b8]">Cells Without Direct Thermal Observations</div>
           <div className="text-base font-mono font-bold text-[#facc15]">
-            {si.unobserved_cells} / 4096
+            {si.unobserved_cells !== null ? `${si.unobserved_cells} / 4096` : 'Unavailable'}
+          </div>
+          <div className="text-[10px] text-[#64748b] mt-0.5">
+            {si.directly_observed_cells != null
+              ? `${si.directly_observed_cells} directly observed · 4096 reconstructed`
+              : 'Direct coverage unavailable'}
           </div>
         </div>
         <div className="bg-[#0b1120] border border-[#1f2937] rounded-lg p-2.5">

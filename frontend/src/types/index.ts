@@ -896,7 +896,8 @@ export interface BlackoutScenarioCheckpointResponse {
     causal_thermal_packets: number | null;
     causal_weather_packets: number | null;
     weather_method: string | null;
-    unobserved_cells: number;
+    directly_observed_cells?: number | null;
+    unobserved_cells: number | null;
     mean_uncertainty_30m: number;
     mean_uncertainty_60m: number;
   };

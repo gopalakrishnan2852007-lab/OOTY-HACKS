@@ -28,7 +28,9 @@ from backend.blackout.schemas import (
     GRID_COLS,
     GRID_ROWS,
     SCENARIO_IDS,
+    load_blackout_table,
 )
+from backend.blackout.temporal_processor import TemporalObservationProcessor
 
 
 DEFAULT_BLACKOUT_OUTPUT_DIR = Path("reports") / "blackout_offline_run"
@@ -87,6 +89,42 @@ class BlackoutService:
         self._lock = threading.Lock()
         self._jobs: Dict[str, BlackoutJob] = {}
         self._active_job_id: Optional[str] = None
+        self._processor: Optional[TemporalObservationProcessor] = None
+        self._coverage_cache: Dict[tuple[str, int], tuple[int, int]] = {}
+
+    def _get_direct_thermal_coverage(
+        self, scenario_id: str, checkpoint_step: int
+    ) -> tuple[Optional[int], Optional[int]]:
+        """Return (directly_observed_cells, unobserved_cells) from causal archive packets, or (None, None)."""
+        key = (scenario_id, int(checkpoint_step))
+        with self._lock:
+            cached = self._coverage_cache.get(key)
+        if cached is not None:
+            return cached
+
+        if not self.archive_path.exists():
+            return None, None
+
+        try:
+            with self._lock:
+                proc = self._processor
+            if proc is None:
+                th_df = load_blackout_table("thermal_packets.csv", archive_path=self.archive_path)
+                wx_df = load_blackout_table("weather_packets.csv", archive_path=self.archive_path)
+                proc = TemporalObservationProcessor(th_df, wx_df)
+                with self._lock:
+                    self._processor = proc
+
+            snap = proc.get_snapshot(scenario_id, int(checkpoint_step))
+            snap.assert_zero_leakage()
+            valid_th = snap.thermal_packets[snap.thermal_packets["is_valid_thermal"]]
+            directly_observed = int(valid_th["cell_id"].nunique())
+            unobserved = (GRID_ROWS * GRID_COLS) - directly_observed
+            with self._lock:
+                self._coverage_cache[key] = (directly_observed, unobserved)
+            return directly_observed, unobserved
+        except Exception:
+            return None, None
 
     def get_summary(self) -> Dict[str, Any]:
         report_path = self.output_dir / "offline_pipeline_report.json"
@@ -222,6 +260,10 @@ class BlackoutService:
             except Exception:
                 units_info = []
 
+        directly_observed_cells, unobserved_cells = self._get_direct_thermal_coverage(
+            scenario_id, int(checkpoint_step)
+        )
+
         return {
             "scenario_id": scenario_id,
             "checkpoint_step": int(checkpoint_step),
@@ -233,7 +275,8 @@ class BlackoutService:
                 "causal_thermal_packets": ckpt_cont.get("causal_thermal_packets"),
                 "causal_weather_packets": ckpt_cont.get("causal_weather_packets"),
                 "weather_method": ckpt_cont.get("weather_method"),
-                "unobserved_cells": provenance_counts.get("unobserved_prior", 0),
+                "directly_observed_cells": directly_observed_cells,
+                "unobserved_cells": unobserved_cells,
                 "mean_uncertainty_30m": float(sub["uncertainty_30m"].mean()),
                 "mean_uncertainty_60m": float(sub["uncertainty_60m"].mean()),
             },

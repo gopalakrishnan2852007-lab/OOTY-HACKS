@@ -96,6 +96,31 @@ class TestAPIBlackout(unittest.TestCase):
             st_missing, _ = _asgi_request(app, "GET", "/blackout/run/nonexistent_job/status")
             self.assertEqual(st_missing, 404)
 
+    def test_6_direct_sensor_coverage_matches_audit_across_all_15_checkpoints(self) -> None:
+        expected_unobserved = {
+            "CAL01": {18: 1970, 30: 1538, 42: 1294, 54: 1035, 66: 819},
+            "BLIND01": {18: 1932, 30: 1517, 42: 1291, 54: 1027, 66: 843},
+            "BLIND02": {18: 1964, 30: 1541, 42: 1322, 54: 1080, 66: 866},
+        }
+        for sc, ckpt_map in expected_unobserved.items():
+            for ckpt, exp_unobs in ckpt_map.items():
+                status, data = _asgi_request(
+                    self.app, "GET", f"/blackout/scenario/{sc}/checkpoint/{ckpt}"
+                )
+                self.assertEqual(status, 200)
+                si = data["sensor_intelligence"]
+                self.assertEqual(si["unobserved_cells"], exp_unobs, f"{sc} T={ckpt}")
+                self.assertEqual(si["directly_observed_cells"], 4096 - exp_unobs)
+
+    def test_7_missing_archive_returns_null_coverage_never_zero(self) -> None:
+        svc = BlackoutService(archive_path=Path("nonexistent_archive_xyz.zip"))
+        app = create_app(blackout_service=svc)
+        status, data = _asgi_request(app, "GET", "/blackout/scenario/CAL01/checkpoint/18")
+        self.assertEqual(status, 200)
+        si = data["sensor_intelligence"]
+        self.assertIsNone(si["unobserved_cells"])
+        self.assertIsNone(si["directly_observed_cells"])
+
 
 if __name__ == "__main__":
     unittest.main()
