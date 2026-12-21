@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-canvas: #0b0e14;
+  --color-panel: #111622;
+  --color-panel-elevated: #161d2b;
+  --color-border-hairline: #232c3d;
+  --color-border-strong: #323f56;
+
+  --color-fire-orange: #ea580c;
+  --color-fire-red: #dc2626;
+  --color-safe-green: #10b981;
+  --color-contained-teal: #14b8a6;
+  --color-warn-amber: #eab308;
+  --color-env-blue: #38bdf8;
+}
+
+@layer base {
+  html {
+    background-color: #0b0e14;
+    color: #e6ebf5;
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 14px;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  button, a, input, select {
+    outline-color: #38bdf8;
+  }
+
+  /* Subtle dark scrollbars appropriate for command centre panels */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0e14;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #283347;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a4963;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-surface {
+  background-color: #111622;
+  border: 1px solid #232c3d;
+  border-radius: 8px;
+}
+
+.panel-surface-subtle {
+  background-color: #151c2a;
+  border: 1px solid #232c3d;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

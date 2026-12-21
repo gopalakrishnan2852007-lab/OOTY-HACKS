@@ -1,0 +1,13 @@
+scenario_id,seed,terrain_seed,num_steps,wind_speed_ms,wind_direction_deg,temperature_offset_c,humidity_offset_pct,moisture_offset,final_unburned,final_burning,final_burned,final_contained,final_affected_area_ha,frontier_rows,rows_saved,positive_ignitions
+scenario_00_baseline,100,42,24,5.0,225.0,0.0,0.0,0.0,3858,47,191,0,238.0,1148,2649,237
+scenario_01_calm_humid,101,43,24,1.5,90.0,-5.0,18.0,0.1,4087,0,9,0,9.0,118,1584,8
+scenario_02_hot_dry_west_wind,102,44,24,11.0,270.0,8.0,-18.0,-0.08,3440,153,503,0,656.0,1780,3153,655
+scenario_03_north_wind_ridge,103,45,24,8.5,0.0,4.0,-10.0,-0.04,3581,108,407,0,515.0,1760,3281,513
+scenario_04_contained_east_line,104,46,24,7.0,135.0,3.0,-8.0,-0.03,3639,94,348,15,442.0,1483,2881,441
+scenario_05_east_wind_dry,105,47,24,9.0,90.0,6.0,-15.0,-0.06,4052,5,39,0,44.0,388,1844,43
+scenario_06_south_wind_mild,106,48,24,4.0,180.0,1.0,6.0,0.04,4091,0,5,0,5.0,71,1568,4
+scenario_07_contained_box_partial,107,49,24,10.0,315.0,7.0,-16.0,-0.07,3402,170,486,38,656.0,1529,2984,655
+scenario_08_multi_ignition_variable,108,50,24,6.0,45.0,2.5,-6.0,-0.02,3451,95,550,0,645.0,2870,4274,642
+scenario_09_very_dry_windy,109,51,24,12.5,250.0,9.0,-22.0,-0.1,3070,239,787,0,1026.0,2030,3520,1025
+scenario_10_wet_breezy,110,52,24,7.5,200.0,-3.0,15.0,0.08,4052,11,33,0,44.0,306,1745,43
+scenario_11_contained_corridor,111,53,24,5.5,300.0,3.5,-9.0,-0.03,4062,0,1,33,1.0,24,1482,0

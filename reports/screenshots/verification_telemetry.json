@@ -1,0 +1,289 @@
+{
+  "checks": {
+    "1_navigation_all_6_pages": "PASS",
+    "2_backend_connection_health": "PASS",
+    "3_live_simulation_submission": "PASS",
+    "4_64x64_grid_rendering": "PASS",
+    "5_ws_event_handling_and_grid_reconstruction": "PASS",
+    "6_firefighting_units": "PASS",
+    "7_prediction_risk_labels": "PASS",
+    "8_performance_metrics": "PASS",
+    "9_dataset_explorer_and_upload": "PASS",
+    "10_backend_disconnection_and_error_handling": "PASS",
+    "11_demo_mode_independent": "PASS",
+    "12_console_and_network_clean": "PASS"
+  },
+  "screenshots": {
+    "demo_overview": "reports/screenshots/11_demo_mode_overview.png",
+    "connection_settings_live": "reports/screenshots/01_connection_settings_live.png",
+    "overview_live_idle": "reports/screenshots/02_overview_live_idle.png",
+    "live_sim_v2_3": "reports/screenshots/03_live_simulation_completed.png",
+    "live_sim_conventional": "reports/screenshots/04_live_simulation_conventional.png",
+    "firefighting_units_live": "reports/screenshots/05_firefighting_units_live.png",
+    "prediction_risk_live": "reports/screenshots/06_prediction_risk_live.png",
+    "performance_analysis_live": "reports/screenshots/07_performance_analysis_live.png",
+    "dataset_explorer_env": "reports/screenshots/08_dataset_explorer_env.png",
+    "dataset_explorer_training": "reports/screenshots/08b_dataset_explorer_training.png",
+    "simulation_error_banner": "reports/screenshots/09_simulation_error_banner.png",
+    "backend_disconnected": "reports/screenshots/10_backend_disconnected.png"
+  },
+  "observations": {
+    "nav_ok": {
+      "Live Simulation": true,
+      "Prediction & Risk": true,
+      "Firefighting Units": true,
+      "Performance Analysis": true,
+      "Dataset Explorer": true,
+      "Overview": true
+    },
+    "demo_checks": {
+      "demo_banner": true,
+      "demo_dataset_table": true,
+      "demo_performance_chart": true,
+      "demo_sim_canvas": true
+    },
+    "connection_modal_excerpt": [
+      "Connection: connected \u00b7 checked 8:39:18 AM",
+      "7 / 7 endpoints integrated",
+      "Simulator: ready_offline",
+      "Intelligence: ready",
+      "ML artifact: synthetic_artifact_present",
+      "Real-world validated: false"
+    ],
+    "overview_live_banner": true,
+    "strategies_dropdown": [
+      "no_intervention",
+      "conventional_nearest",
+      "predictive_interception",
+      "predictive_interception_v2",
+      "predictive_interception_v2_1",
+      "predictive_interception_v2_2",
+      "predictive_interception_v2_3",
+      "predictive_interception_v2_4"
+    ],
+    "v2_3": {
+      "completed": true,
+      "btn_disabled_mid_run_observed": true,
+      "canvas": {
+        "w": 735,
+        "h": 600,
+        "aria": "64 by 64 wildfire grid canvas showing 4096 cells"
+      },
+      "slider_before": {
+        "min": "0",
+        "max": "18",
+        "val": "18"
+      },
+      "scrub_step_0": "Step 0 / 18",
+      "scrub_step_end": "Step 18 / 18",
+      "scrub_ok": true,
+      "banner_lines": [
+        "Step 18 / 18 \u00b7 100%",
+        "Completed sim_aeb5a6897261 \u00b7 Affected: 0 ha \u00b7 Contained cells: 3 \u00b7 Suppressed: 3",
+        "WS == /result grid match: true \u00b7 Replayed after done: 0/43",
+        "Events: 43",
+        "Unburned:",
+        "Step 18",
+        "Step 3",
+        "Step 3",
+        "Step 3",
+        "Step 2",
+        "Step 1",
+        "Step 1"
+      ]
+    },
+    "conventional_banner_lines": [
+      "Completed sim_477950ef6c93 \u00b7 Affected: 1 ha \u00b7 Contained cells: 14 \u00b7 Suppressed: 14",
+      "WS == /result grid match: true \u00b7 Replayed after done: 0/53",
+      "Events: 53",
+      "Burning:",
+      "Burned:",
+      "Contained:"
+    ],
+    "units_excerpt": [
+      "Time: T+03:00",
+      "U1 \u00b7 U1",
+      "Row 24, Col 20",
+      "Suppressed: 5 \u00b7 CD: 0",
+      "T+00:00\u00b7[24, 20]",
+      "T+00:10\u00b7[24, 22]",
+      "T+00:20\u00b7[24, 24]",
+      "T+01:10\u00b7[24, 22]",
+      "T+01:20\u00b7[24, 20]",
+      "Backend final unit state (AVAILABLE) \u00b7 5 cell(s) suppressed \u00b7 800 m travelled.",
+      "U1\u00b7U1",
+      "0.8 km travelled",
+      "U2\u00b7U2",
+      "1.1 km travelled",
+      "U3\u00b7U3",
+      "1.0 km travelled"
+    ],
+    "prediction_excerpt": [
+      "Physics-Based Fire-Front Probabilities Only \u2014 ML Unavailable in Live Simulation\u00b7Live WebSocket front_prediction events emit probability_mode = physics_only with p_ml = null and p_combined = null. No trained ML ignition probabilities are displayed here.",
+      "Mode: physics_only \u00b7 Synthetic: true",
+      "Top Physics-Based Next-Step Ignition Cells (0)",
+      "Click any row to focus on the grid. p_ml is explicitly unavailable (null) in live simulation.",
+      "Cell [r, c]\tPhysics Prob (p_physics)\tML Prob (p_ml)\tLevel",
+      "FireSimulator physics approximation (p_ml = null) \u00b7 Not validated on real wildfires. Live ML inference sidecar is not enabled yet."
+    ],
+    "performance_table_rows": [
+      [
+        "predictive_interception_v2_3",
+        "0.00",
+        "0",
+        "0",
+        "3",
+        "3",
+        "20 min",
+        "941",
+        "0",
+        "16"
+      ],
+      [
+        "conventional_nearest",
+        "1.00",
+        "0",
+        "1",
+        "14",
+        "14",
+        "50 min",
+        "2883",
+        "0",
+        "13"
+      ],
+      [
+        "no_intervention",
+        "95.00",
+        "30",
+        "65",
+        "0",
+        "0",
+        "Not contained",
+        "0",
+        "0",
+        "18"
+      ],
+      [
+        "U1",
+        "[24, 20]",
+        "AVAILABLE",
+        "5",
+        "5 / 5",
+        "800"
+      ],
+      [
+        "U2",
+        "[28, 28]",
+        "AVAILABLE",
+        "5",
+        "5 / 5",
+        "1083"
+      ],
+      [
+        "U3",
+        "[24, 24]",
+        "AVAILABLE",
+        "4",
+        "1 / 5",
+        "1000"
+      ]
+    ],
+    "dataset_env_excerpt": [
+      "Live Backend (/analyze) \u00b7 synthetic/environment.csv\u00b7SYNTHETIC dataset \u00b7 15 total columns detected (11 canonical mappings inferred). Advisory decision-support output only. Synthetic data results are NOT validated against real-world wildfires. No physical firefighting actions are executed. ML model status: No ML training in /analyze.",
+      "4,096",
+      "15",
+      "11 mapped/inferred",
+      "fire_spread_forecasting",
+      "Dynamic Column Schema (Live Backend (/analyze))",
+      "11 inferred/detected column entries (total dataset columns: 15)."
+    ],
+    "dataset_training_excerpt": [
+      "Live Backend (/analyze) \u00b7 synthetic/fire_training.csv\u00b7SYNTHETIC dataset \u00b7 28 total columns detected (15 canonical mappings inferred). Advisory decision-support output only. Synthetic data results are NOT validated against real-world wildfires. No physical firefighting actions are executed. ML model status: No ML training in /analyze.",
+      "30,965",
+      "28",
+      "15 mapped/inferred",
+      "fire_spread_forecasting",
+      "Schema Ambiguity Warnings (4)",
+      "3 ambiguous schema mapping(s) detected.",
+      "15 inferred/detected column entries (total dataset columns: 28).",
+      "next_step_ignited\tambiguous\tFeature\t0\tCanonical: fire_occurrence \u00b7 Confidence: 80%",
+      "scenario_id\tambiguous\tMetadata\t0\tCanonical: scenario_id \u00b7 Confidence: 75%",
+      "timestep\tambiguous\tMetadata\t0\tCanonical: timestep \u00b7 Confidence: 95%",
+      "Review ambiguous schema mappings and unit warnings before running predictive training or operational decisions.",
+      "Confirm the target column explicitly via --schema-mapping before training because competing candidate labels were detected."
+    ],
+    "error_tests": {
+      "sim_err_ok": true,
+      "sim_err_line": "Ignition point (0, 21) is on a non-burnable cell (fuel_type=0)",
+      "disconn_ok": true,
+      "restored_ok": true
+    },
+    "console_events_all": [
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "source": "log:network",
+        "level": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "url": "http://127.0.0.1:9999/health"
+      },
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "source": "log:network",
+        "level": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "url": "http://127.0.0.1:9999/capabilities"
+      },
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "source": "log:network",
+        "level": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "url": "http://127.0.0.1:9999/health"
+      },
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "source": "log:network",
+        "level": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "url": "http://127.0.0.1:9999/capabilities"
+      }
+    ],
+    "unexpected_console_errors": [],
+    "network_failures_all": [
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "method": "GET",
+        "url": "http://127.0.0.1:9999/health",
+        "kind": "loading_failed",
+        "errorText": "net::ERR_CONNECTION_REFUSED",
+        "canceled": false
+      },
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "method": "GET",
+        "url": "http://127.0.0.1:9999/capabilities",
+        "kind": "loading_failed",
+        "errorText": "net::ERR_CONNECTION_REFUSED",
+        "canceled": false
+      },
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "method": "GET",
+        "url": "http://127.0.0.1:9999/health",
+        "kind": "loading_failed",
+        "errorText": "net::ERR_CONNECTION_REFUSED",
+        "canceled": false
+      },
+      {
+        "phase": "10b_backend_disconnected_expected",
+        "method": "GET",
+        "url": "http://127.0.0.1:9999/capabilities",
+        "kind": "loading_failed",
+        "errorText": "net::ERR_CONNECTION_REFUSED",
+        "canceled": false
+      }
+    ],
+    "unexpected_network_failures": [],
+    "network_request_count": 128
+  }
+}

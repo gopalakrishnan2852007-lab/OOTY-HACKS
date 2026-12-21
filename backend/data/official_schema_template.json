@@ -1,0 +1,29 @@
+{
+  "dataset_name": "official_organiser_dataset_TEMPLATE",
+  "source_format": "csv",
+  "column_mapping": {
+    "row": null,
+    "col": null,
+    "elevation_m": null,
+    "slope_deg": null,
+    "vegetation_density": null,
+    "fuel_type": null,
+    "fuel_moisture": null,
+    "temperature_c": null,
+    "humidity_pct": null,
+    "wind_speed_ms": null,
+    "wind_direction_deg": null,
+    "scenario_id": null,
+    "timestep": null,
+    "current_state": null,
+    "next_step_ignited": null
+  },
+  "fuel_type_mapping": {},
+  "label_mapping": {},
+  "unit_conversions": {},
+  "grid_rows": 64,
+  "grid_cols": 64,
+  "cell_size_m": 100.0,
+  "timestep_minutes": 10,
+  "notes": "Unconfigured template. Replace null values with exact official column names once released by the organisers. Leave slope_deg unmapped to derive it automatically from elevation_m using cell_size_m."
+}

@@ -1,0 +1,221 @@
+{
+  "model_id": "gb_regularized",
+  "family": "GradientBoosting",
+  "inner_sigmoid_calibrated": false,
+  "selection_criterion": "Lowest OOF Brier score, tie-broken by highest PR-AUC, highest ROC-AUC, lowest log-loss (NOT accuracy)",
+  "is_synthetic": true,
+  "validated_on_real_wildfires": false,
+  "training_data_path": "data\\synthetic\\fire_training.csv",
+  "raw_rows": 30965,
+  "active_frontier_rows": 13507,
+  "burnable_frontier_rows_used": 13389,
+  "non_burnable_frontier_rows_masked": 118,
+  "non_burnable_mask_rule": "if fuel_type == 0: ignition_probability = 0.0 (deterministic outside classifier)",
+  "target_column": "next_step_ignited",
+  "group_column": "scenario_id",
+  "numeric_features": [
+    "elevation_m",
+    "slope_deg",
+    "vegetation_density",
+    "fuel_moisture",
+    "temperature_c",
+    "humidity_pct",
+    "wind_speed_ms",
+    "wind_u_ms",
+    "wind_v_ms",
+    "burning_cardinal_count",
+    "burning_diagonal_count",
+    "burned_neighbors_count",
+    "contained_neighbors_count",
+    "max_uphill_burning_slope",
+    "max_downwind_alignment"
+  ],
+  "categorical_features": [
+    "fuel_type"
+  ],
+  "feature_columns": [
+    "elevation_m",
+    "slope_deg",
+    "vegetation_density",
+    "fuel_moisture",
+    "temperature_c",
+    "humidity_pct",
+    "wind_speed_ms",
+    "wind_u_ms",
+    "wind_v_ms",
+    "burning_cardinal_count",
+    "burning_diagonal_count",
+    "burned_neighbors_count",
+    "contained_neighbors_count",
+    "max_uphill_burning_slope",
+    "max_downwind_alignment",
+    "fuel_type"
+  ],
+  "excluded_forbidden_columns": [
+    "next_state",
+    "next_step_ignited",
+    "scenario_id",
+    "timestep",
+    "time_minutes",
+    "row",
+    "col",
+    "x_m",
+    "y_m",
+    "current_state",
+    "wind_direction_deg",
+    "burning_neighbors_count"
+  ],
+  "validation_strategy": "12-fold LeaveOneGroupOut by scenario_id; inner 3-fold GroupKFold for sigmoid calibration",
+  "random_seed": 42,
+  "decision_threshold": 0.5,
+  "created_at_utc": "2026-12-21T02:18:13.026318+00:00",
+  "default_gss_skew_diagnostic": {
+    "train_scenarios": [
+      "scenario_01_calm_humid",
+      "scenario_02_hot_dry_west_wind",
+      "scenario_03_north_wind_ridge",
+      "scenario_04_contained_east_line",
+      "scenario_05_east_wind_dry",
+      "scenario_06_south_wind_mild",
+      "scenario_07_contained_box_partial",
+      "scenario_08_multi_ignition_variable",
+      "scenario_11_contained_corridor"
+    ],
+    "test_scenarios": [
+      "scenario_00_baseline",
+      "scenario_09_very_dry_windy",
+      "scenario_10_wet_breezy"
+    ],
+    "train_rows": 10023,
+    "test_rows": 3484,
+    "train_pos_rate": 0.2954,
+    "test_pos_rate": 0.3746,
+    "train_non_burnable_rows": 3,
+    "test_non_burnable_rows": 115
+  },
+  "fold_assignments": [
+    {
+      "fold": 0,
+      "val_scenario": "scenario_00_baseline",
+      "train_rows": 12241,
+      "val_rows": 1148,
+      "val_positives": 237,
+      "val_pos_rate": 0.2064
+    },
+    {
+      "fold": 1,
+      "val_scenario": "scenario_01_calm_humid",
+      "train_rows": 13274,
+      "val_rows": 115,
+      "val_positives": 8,
+      "val_pos_rate": 0.0696
+    },
+    {
+      "fold": 2,
+      "val_scenario": "scenario_02_hot_dry_west_wind",
+      "train_rows": 11609,
+      "val_rows": 1780,
+      "val_positives": 655,
+      "val_pos_rate": 0.368
+    },
+    {
+      "fold": 3,
+      "val_scenario": "scenario_03_north_wind_ridge",
+      "train_rows": 11629,
+      "val_rows": 1760,
+      "val_positives": 513,
+      "val_pos_rate": 0.2915
+    },
+    {
+      "fold": 4,
+      "val_scenario": "scenario_04_contained_east_line",
+      "train_rows": 11906,
+      "val_rows": 1483,
+      "val_positives": 441,
+      "val_pos_rate": 0.2974
+    },
+    {
+      "fold": 5,
+      "val_scenario": "scenario_05_east_wind_dry",
+      "train_rows": 13001,
+      "val_rows": 388,
+      "val_positives": 43,
+      "val_pos_rate": 0.1108
+    },
+    {
+      "fold": 6,
+      "val_scenario": "scenario_06_south_wind_mild",
+      "train_rows": 13318,
+      "val_rows": 71,
+      "val_positives": 4,
+      "val_pos_rate": 0.0563
+    },
+    {
+      "fold": 7,
+      "val_scenario": "scenario_07_contained_box_partial",
+      "train_rows": 11860,
+      "val_rows": 1529,
+      "val_positives": 655,
+      "val_pos_rate": 0.4284
+    },
+    {
+      "fold": 8,
+      "val_scenario": "scenario_08_multi_ignition_variable",
+      "train_rows": 10519,
+      "val_rows": 2870,
+      "val_positives": 642,
+      "val_pos_rate": 0.2237
+    },
+    {
+      "fold": 9,
+      "val_scenario": "scenario_09_very_dry_windy",
+      "train_rows": 11468,
+      "val_rows": 1921,
+      "val_positives": 1025,
+      "val_pos_rate": 0.5336
+    },
+    {
+      "fold": 10,
+      "val_scenario": "scenario_10_wet_breezy",
+      "train_rows": 13089,
+      "val_rows": 300,
+      "val_positives": 43,
+      "val_pos_rate": 0.1433
+    },
+    {
+      "fold": 11,
+      "val_scenario": "scenario_11_contained_corridor",
+      "train_rows": 13365,
+      "val_rows": 24,
+      "val_positives": 0,
+      "val_pos_rate": 0.0
+    }
+  ],
+  "selected_model_oof_metrics": {
+    "model_id": "gb_regularized",
+    "family": "GradientBoosting",
+    "calibrated": false,
+    "eval_scope": "burnable_frontier",
+    "rows": 13389,
+    "positives": 4266,
+    "negatives": 9123,
+    "prevalence": 0.3186,
+    "accuracy": 0.7912,
+    "balanced_accuracy": 0.7224,
+    "precision": 0.7389,
+    "recall": 0.5328,
+    "f1": 0.6192,
+    "pr_auc": 0.7376,
+    "roc_auc": 0.8327,
+    "brier_score": 0.1463,
+    "log_loss": 0.455,
+    "ece_10bin": 0.0191,
+    "tn": 8320,
+    "fp": 803,
+    "fn": 1993,
+    "tp": 2273,
+    "masked_full_frontier_brier": 0.145,
+    "masked_full_frontier_pr_auc": 0.7376,
+    "masked_full_frontier_roc_auc": 0.8348
+  }
+}

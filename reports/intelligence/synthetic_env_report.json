@@ -1,0 +1,1162 @@
+{
+  "report_metadata": {
+    "platform": "FIRELINE AI",
+    "data_source": "synthetic",
+    "seed": 42
+  },
+  "dataset_summary": {
+    "file_path": "data\\synthetic\\environment.csv",
+    "file_type": "csv",
+    "file_size_bytes": 380524,
+    "num_records": 4096,
+    "num_columns": 15,
+    "columns": [
+      "row",
+      "col",
+      "x_m",
+      "y_m",
+      "elevation_m",
+      "slope_deg",
+      "vegetation_density",
+      "fuel_type",
+      "fuel_moisture",
+      "temperature_c",
+      "humidity_pct",
+      "wind_speed_ms",
+      "wind_direction_deg",
+      "wind_u_ms",
+      "wind_v_ms"
+    ],
+    "dtypes": {
+      "row": "int64",
+      "col": "int64",
+      "x_m": "float64",
+      "y_m": "float64",
+      "elevation_m": "float64",
+      "slope_deg": "float64",
+      "vegetation_density": "float64",
+      "fuel_type": "int64",
+      "fuel_moisture": "float64",
+      "temperature_c": "float64",
+      "humidity_pct": "float64",
+      "wind_speed_ms": "float64",
+      "wind_direction_deg": "float64",
+      "wind_u_ms": "float64",
+      "wind_v_ms": "float64"
+    },
+    "missing_values": {
+      "total_missing_cells": 0,
+      "columns_with_missing": [],
+      "counts": {
+        "row": 0,
+        "col": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "elevation_m": 0,
+        "slope_deg": 0,
+        "vegetation_density": 0,
+        "fuel_type": 0,
+        "fuel_moisture": 0,
+        "temperature_c": 0,
+        "humidity_pct": 0,
+        "wind_speed_ms": 0,
+        "wind_direction_deg": 0,
+        "wind_u_ms": 0,
+        "wind_v_ms": 0
+      },
+      "percentages": {
+        "row": 0.0,
+        "col": 0.0,
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "elevation_m": 0.0,
+        "slope_deg": 0.0,
+        "vegetation_density": 0.0,
+        "fuel_type": 0.0,
+        "fuel_moisture": 0.0,
+        "temperature_c": 0.0,
+        "humidity_pct": 0.0,
+        "wind_speed_ms": 0.0,
+        "wind_direction_deg": 0.0,
+        "wind_u_ms": 0.0,
+        "wind_v_ms": 0.0
+      }
+    },
+    "duplicate_records": 0,
+    "numerical_features": [
+      "row",
+      "col",
+      "x_m",
+      "y_m",
+      "elevation_m",
+      "slope_deg",
+      "vegetation_density",
+      "fuel_type",
+      "fuel_moisture",
+      "temperature_c",
+      "humidity_pct",
+      "wind_speed_ms",
+      "wind_direction_deg",
+      "wind_u_ms",
+      "wind_v_ms"
+    ],
+    "categorical_features": [],
+    "spatial_coordinates": {
+      "lat_lon_candidates": {
+        "latitude": [],
+        "longitude": []
+      },
+      "grid_candidates": {
+        "row": [
+          "row"
+        ],
+        "col": [
+          "col"
+        ],
+        "xy": [
+          "x_m",
+          "y_m"
+        ]
+      }
+    },
+    "temporal_columns": [],
+    "potential_target_columns": []
+  },
+  "data_quality_findings": {
+    "total_missing_cells": 0,
+    "columns_with_missing": [],
+    "duplicate_records": 0,
+    "coordinate_issues": [],
+    "warnings": [
+      "4 unrecognized column(s) preserved raw."
+    ],
+    "grid_simulation_ready": true,
+    "validated_grid_shape": [
+      64,
+      64
+    ]
+  },
+  "profile_summary": {
+    "shape": {
+      "rows": 4096,
+      "columns": 15
+    },
+    "class_distribution": null,
+    "frontier_class_distribution": null,
+    "scenario_distribution": null
+  },
+  "detected_feature_mappings": {
+    "inferred_mappings": {
+      "col": {
+        "source_column": "col",
+        "canonical_field": "col",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:col",
+          "dtype_integer_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "index",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "elevation_m": {
+        "source_column": "elevation_m",
+        "canonical_field": "elevation_m",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:elevation_m",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "m",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "fuel_moisture": {
+        "source_column": "fuel_moisture",
+        "canonical_field": "fuel_moisture",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:fuel_moisture",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "fraction_0_1",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "fuel_type": {
+        "source_column": "fuel_type",
+        "canonical_field": "fuel_type",
+        "confidence": 0.85,
+        "evidence": [
+          "exact_name_match:fuel_type",
+          "dtype_integer_ok",
+          "discrete_code_cardinality_ok:5"
+        ],
+        "unit_warning": null,
+        "expected_unit": "category",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "humidity_pct": {
+        "source_column": "humidity_pct",
+        "canonical_field": "humidity_pct",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:humidity_pct",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "pct",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "row": {
+        "source_column": "row",
+        "canonical_field": "row",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:row",
+          "dtype_integer_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "index",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "slope_deg": {
+        "source_column": "slope_deg",
+        "canonical_field": "slope_deg",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:slope_deg",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "deg",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "temperature_c": {
+        "source_column": "temperature_c",
+        "canonical_field": "temperature_c",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:temperature_c",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "degC",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "vegetation_density": {
+        "source_column": "vegetation_density",
+        "canonical_field": "vegetation_density",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:vegetation_density",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "fraction_0_1",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "wind_direction_deg": {
+        "source_column": "wind_direction_deg",
+        "canonical_field": "wind_direction_deg",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:wind_direction_deg",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "deg",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      },
+      "wind_speed_ms": {
+        "source_column": "wind_speed_ms",
+        "canonical_field": "wind_speed_ms",
+        "confidence": 0.95,
+        "evidence": [
+          "exact_name_match:wind_speed_ms",
+          "dtype_numeric_ok",
+          "values_in_expected_range:1.00"
+        ],
+        "unit_warning": null,
+        "expected_unit": "m/s",
+        "status": "high_confidence",
+        "competing_columns": [],
+        "raw_values_preserved": true
+      }
+    },
+    "high_confidence_mapping": {
+      "col": "col",
+      "elevation_m": "elevation_m",
+      "fuel_moisture": "fuel_moisture",
+      "fuel_type": "fuel_type",
+      "humidity_pct": "humidity_pct",
+      "row": "row",
+      "slope_deg": "slope_deg",
+      "temperature_c": "temperature_c",
+      "vegetation_density": "vegetation_density",
+      "wind_direction_deg": "wind_direction_deg",
+      "wind_speed_ms": "wind_speed_ms"
+    },
+    "ambiguities": [],
+    "unit_warnings": [],
+    "unrecognized_columns": [
+      "x_m",
+      "y_m",
+      "wind_u_ms",
+      "wind_v_ms"
+    ],
+    "column_candidates": {
+      "row": [
+        {
+          "source_column": "row",
+          "canonical_field": "row",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:row",
+            "dtype_integer_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "index"
+        }
+      ],
+      "col": [
+        {
+          "source_column": "col",
+          "canonical_field": "col",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:col",
+            "dtype_integer_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "index"
+        }
+      ],
+      "elevation_m": [
+        {
+          "source_column": "elevation_m",
+          "canonical_field": "elevation_m",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:elevation_m",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "m"
+        }
+      ],
+      "slope_deg": [
+        {
+          "source_column": "slope_deg",
+          "canonical_field": "slope_deg",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:slope_deg",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "deg"
+        }
+      ],
+      "vegetation_density": [
+        {
+          "source_column": "vegetation_density",
+          "canonical_field": "vegetation_density",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:vegetation_density",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "fraction_0_1"
+        }
+      ],
+      "fuel_type": [
+        {
+          "source_column": "fuel_type",
+          "canonical_field": "fuel_type",
+          "confidence": 0.85,
+          "evidence": [
+            "exact_name_match:fuel_type",
+            "dtype_integer_ok",
+            "discrete_code_cardinality_ok:5"
+          ],
+          "unit_warning": null,
+          "expected_unit": "category"
+        }
+      ],
+      "fuel_moisture": [
+        {
+          "source_column": "fuel_moisture",
+          "canonical_field": "fuel_moisture",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:fuel_moisture",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "fraction_0_1"
+        }
+      ],
+      "temperature_c": [
+        {
+          "source_column": "temperature_c",
+          "canonical_field": "temperature_c",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:temperature_c",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "degC"
+        }
+      ],
+      "humidity_pct": [
+        {
+          "source_column": "humidity_pct",
+          "canonical_field": "humidity_pct",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:humidity_pct",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "pct"
+        }
+      ],
+      "wind_speed_ms": [
+        {
+          "source_column": "wind_speed_ms",
+          "canonical_field": "wind_speed_ms",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:wind_speed_ms",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "m/s"
+        }
+      ],
+      "wind_direction_deg": [
+        {
+          "source_column": "wind_direction_deg",
+          "canonical_field": "wind_direction_deg",
+          "confidence": 0.95,
+          "evidence": [
+            "exact_name_match:wind_direction_deg",
+            "dtype_numeric_ok",
+            "values_in_expected_range:1.00"
+          ],
+          "unit_warning": null,
+          "expected_unit": "deg"
+        }
+      ]
+    },
+    "policy": {
+      "silent_unit_conversion": false,
+      "fabricate_missing_fields": false,
+      "high_confidence_threshold": 0.78,
+      "ambiguous_threshold": 0.45
+    },
+    "explicitly_mapped_fields": []
+  },
+  "identified_task": {
+    "primary_task": "fire_spread_forecasting",
+    "primary_confidence": 0.88,
+    "primary_recommended_strategy": "physics_informed_ca_simulation",
+    "supervised_learning_possible": false,
+    "target_label_confirmed": false,
+    "target_ambiguities": [],
+    "target_column_used": null,
+    "target_assessment": {
+      "exists": false,
+      "valid_for_supervised": false,
+      "reason": "no_target_column"
+    },
+    "supported_tasks": [
+      "fire_spread_forecasting",
+      "spatial_fire_risk_estimation",
+      "resource_allocation",
+      "fire_containment_planning",
+      "dataset_quality_analysis"
+    ],
+    "unsupported_tasks": [
+      "ignition_prediction",
+      "fire_progression_analysis"
+    ],
+    "task_assessments": [
+      {
+        "task": "ignition_prediction",
+        "supported": false,
+        "confidence": 0.15,
+        "required_inputs": [
+          "valid_binary_fire_occurrence_label",
+          "environmental_features"
+        ],
+        "available_inputs": [
+          "elevation_m",
+          "slope_deg",
+          "vegetation_density",
+          "fuel_type",
+          "fuel_moisture",
+          "temperature_c",
+          "humidity_pct",
+          "wind_speed_ms",
+          "wind_direction_deg"
+        ],
+        "missing_information": [
+          "valid_binary_target (no_target_column)"
+        ],
+        "evidence": [
+          "target_assessment=no_target_column",
+          "target_label_confirmed=False",
+          "available_env_features=9/9",
+          "num_records=4096"
+        ],
+        "recommended_strategy": "unsupported_fallback_to_risk_estimation_or_quality_analysis"
+      },
+      {
+        "task": "fire_spread_forecasting",
+        "supported": true,
+        "confidence": 0.88,
+        "required_inputs": [
+          "spatial_coordinates",
+          "fire_status_or_ignition",
+          "temporal_sequence_or_full_env_grid"
+        ],
+        "available_inputs": [
+          "spatial_grid",
+          "elevation_m",
+          "slope_deg",
+          "vegetation_density",
+          "fuel_type",
+          "fuel_moisture",
+          "temperature_c",
+          "humidity_pct",
+          "wind_speed_ms",
+          "wind_direction_deg"
+        ],
+        "missing_information": [],
+        "evidence": [
+          "has_spatial=True",
+          "has_temporal=False",
+          "has_fire_status=False",
+          "ca_grid_ready=True"
+        ],
+        "recommended_strategy": "physics_informed_ca_simulation"
+      },
+      {
+        "task": "spatial_fire_risk_estimation",
+        "supported": true,
+        "confidence": 0.9,
+        "required_inputs": [
+          "at_least_2_environmental_features",
+          "optional_spatial_coordinates"
+        ],
+        "available_inputs": [
+          "elevation_m",
+          "slope_deg",
+          "vegetation_density",
+          "fuel_type",
+          "fuel_moisture",
+          "temperature_c",
+          "humidity_pct",
+          "wind_speed_ms",
+          "wind_direction_deg",
+          "spatial_coords"
+        ],
+        "missing_information": [],
+        "evidence": [
+          "available_env_features=9/9",
+          "has_spatial=True",
+          "num_records=4096"
+        ],
+        "recommended_strategy": "unsupervised_risk_index_and_kmeans_grouping"
+      },
+      {
+        "task": "fire_progression_analysis",
+        "supported": false,
+        "confidence": 0.15,
+        "required_inputs": [
+          "temporal_column",
+          "fire_status_or_occurrence"
+        ],
+        "available_inputs": [],
+        "missing_information": [
+          "temporal_column_with_>=2_distinct_values",
+          "fire_status_or_occurrence_column"
+        ],
+        "evidence": [
+          "has_temporal=False",
+          "has_status=False",
+          "has_occurrence=False"
+        ],
+        "recommended_strategy": "unsupported_missing_temporal_or_status"
+      },
+      {
+        "task": "resource_allocation",
+        "supported": true,
+        "confidence": 0.55,
+        "required_inputs": [
+          "spatial_coordinates",
+          "risk_scores_or_active_fire_front"
+        ],
+        "available_inputs": [
+          "spatial_coords",
+          "elevation_m",
+          "slope_deg",
+          "vegetation_density",
+          "fuel_type",
+          "fuel_moisture",
+          "temperature_c",
+          "humidity_pct",
+          "wind_speed_ms",
+          "wind_direction_deg"
+        ],
+        "missing_information": [
+          "available_crew_and_equipment_counts (must be supplied as operator input)",
+          "road_network_and_travel_times",
+          "water_source_locations"
+        ],
+        "evidence": [
+          "priority_ranking_feasible_from_risk_only=True",
+          "operational_logistics_present=False"
+        ],
+        "recommended_strategy": "risk_weighted_priority_allocation_with_explicit_limitations"
+      },
+      {
+        "task": "fire_containment_planning",
+        "supported": true,
+        "confidence": 0.72,
+        "required_inputs": [
+          "complete_validated_env_grid",
+          "active_or_simulated_ignition_cells"
+        ],
+        "available_inputs": [
+          "elevation_m",
+          "slope_deg",
+          "vegetation_density",
+          "fuel_type",
+          "fuel_moisture",
+          "temperature_c",
+          "humidity_pct",
+          "wind_speed_ms",
+          "wind_direction_deg",
+          "grid_row_col"
+        ],
+        "missing_information": [
+          "real_world_suppression_resource_limits_and_breakover_validation"
+        ],
+        "evidence": [
+          "ca_grid_ready=True",
+          "has_status=False"
+        ],
+        "recommended_strategy": "comparative_ca_firebreak_simulation"
+      },
+      {
+        "task": "dataset_quality_analysis",
+        "supported": true,
+        "confidence": 0.99,
+        "required_inputs": [
+          "any_tabular_dataset"
+        ],
+        "available_inputs": [
+          "4096_rows",
+          "15_columns"
+        ],
+        "missing_information": [],
+        "evidence": [
+          "missing_cells=0",
+          "duplicate_rows=0",
+          "ambiguities=0"
+        ],
+        "recommended_strategy": "exploratory_profiling_and_schema_quality_audit"
+      }
+    ],
+    "fallback_note": "No valid supervised target labels found; system will NOT fabricate labels or claim supervised training. Using non-supervised analytical/risk/simulation fallback."
+  },
+  "model_or_method_selected": {
+    "selected_method": "physics_informed_ca_simulation",
+    "rationale": "Dataset supplies a complete validated 2D environment grid; using the explicit, configurable cellular-automata simulator (synthetic approximation) plus relative environmental risk ranking.",
+    "primary_task": "fire_spread_forecasting",
+    "dataset_rows": 4096,
+    "class_imbalance_ratio": null,
+    "sklearn_runtime_status": {
+      "available": false,
+      "reason": "not_probed_training_disabled",
+      "error": null
+    },
+    "ml_training_executed": false,
+    "candidates_evaluated": [
+      {
+        "method": "random_forest_classifier",
+        "eligible": false,
+        "selected": false,
+        "reason": "Disabled by policy (full ML training deferred)"
+      },
+      {
+        "method": "physics_informed_ca_simulation",
+        "eligible": true,
+        "selected": true,
+        "reason": "Complete validated 2D environment grid present"
+      },
+      {
+        "method": "pure_numpy_risk_index_and_kmeans",
+        "eligible": true,
+        "selected": false,
+        "reason": "Works offline without target labels or sklearn"
+      },
+      {
+        "method": "statistical_descriptive_baseline",
+        "eligible": true,
+        "selected": false,
+        "reason": "Always available for profiling, correlation, and baseline summaries"
+      }
+    ],
+    "notes": [
+      "Correlation/risk scores reflect association or heuristic weighting, NOT causal proof.",
+      "No model accuracy is claimed unless an actual training and held-out evaluation run succeeds."
+    ]
+  },
+  "analytical_findings": {
+    "risk_index": {
+      "computed": true,
+      "interpretation": "Relative heuristic susceptibility index within this dataset [0..1]; NOT a calibrated ignition probability.",
+      "used_factors": [
+        {
+          "canonical_field": "fuel_moisture",
+          "source_column": "fuel_moisture",
+          "weight": 0.24,
+          "direction": "lower_is_riskier",
+          "observed_min": 0.0954,
+          "observed_max": 0.5637,
+          "non_missing_rows": 4096
+        },
+        {
+          "canonical_field": "humidity_pct",
+          "source_column": "humidity_pct",
+          "weight": 0.16,
+          "direction": "lower_is_riskier",
+          "observed_min": 25.244,
+          "observed_max": 80.511,
+          "non_missing_rows": 4096
+        },
+        {
+          "canonical_field": "wind_speed_ms",
+          "source_column": "wind_speed_ms",
+          "weight": 0.2,
+          "direction": "higher_is_riskier",
+          "observed_min": 3.011,
+          "observed_max": 5.956,
+          "non_missing_rows": 4096
+        },
+        {
+          "canonical_field": "temperature_c",
+          "source_column": "temperature_c",
+          "weight": 0.14,
+          "direction": "higher_is_riskier",
+          "observed_min": 10.713,
+          "observed_max": 22.992,
+          "non_missing_rows": 4096
+        },
+        {
+          "canonical_field": "vegetation_density",
+          "source_column": "vegetation_density",
+          "weight": 0.14,
+          "direction": "higher_is_riskier",
+          "observed_min": 0.0,
+          "observed_max": 1.0,
+          "non_missing_rows": 4096
+        },
+        {
+          "canonical_field": "slope_deg",
+          "source_column": "slope_deg",
+          "weight": 0.12,
+          "direction": "higher_is_riskier",
+          "observed_min": 0.133,
+          "observed_max": 51.425,
+          "non_missing_rows": 4096
+        }
+      ],
+      "missing_or_excluded_factors": [],
+      "rows_with_score": 4096,
+      "rows_missing_score": 0,
+      "mean_risk_score": 0.5532,
+      "p90_risk_score": 0.7148
+    },
+    "unsupervised_grouping": {
+      "executed": true,
+      "method": "pure_numpy_kmeans",
+      "features_used": [
+        "fuel_moisture",
+        "humidity_pct",
+        "wind_speed_ms",
+        "temperature_c",
+        "vegetation_density",
+        "slope_deg"
+      ],
+      "rows_clustered": 4096,
+      "rows_skipped_due_to_missing": 0,
+      "clusters": [
+        {
+          "cluster_id": 1,
+          "count": 1981,
+          "mean_relative_risk": 0.664,
+          "tier_label": "high_relative_risk"
+        },
+        {
+          "cluster_id": 2,
+          "count": 1462,
+          "mean_relative_risk": 0.5026,
+          "tier_label": "moderate_relative_risk"
+        },
+        {
+          "cluster_id": 0,
+          "count": 653,
+          "mean_relative_risk": 0.3302,
+          "tier_label": "low_relative_risk"
+        }
+      ]
+    },
+    "ca_simulation": {
+      "executed": true,
+      "method_label": "physics_informed_ca_simulation (synthetic approximation \u2014 unvalidated)",
+      "simulation_disclaimer": "Synthetic CA approximation only; NOT a validated real-world fire forecast.",
+      "ignition_point": [
+        6,
+        63
+      ],
+      "ignition_on_grid_edge": true,
+      "num_steps": 12,
+      "timestep_minutes": 10,
+      "strategies": [
+        {
+          "strategy": "no_intervention_baseline",
+          "final_burning_cells": 8,
+          "final_burned_cells": 22,
+          "final_contained_cells": 0,
+          "final_affected_area_ha": 30.0
+        },
+        {
+          "strategy": "downwind_firebreak_step_2",
+          "requested_barrier_cells": 9,
+          "firebreak_cell_count": 3,
+          "clipped_by_grid_boundary": true,
+          "clipped_cells_count": 6,
+          "firebreak_sample_cells": [
+            [
+              2,
+              63
+            ],
+            [
+              1,
+              62
+            ],
+            [
+              0,
+              61
+            ]
+          ],
+          "final_burning_cells": 7,
+          "final_burned_cells": 17,
+          "final_contained_cells": 3,
+          "final_affected_area_ha": 24.0,
+          "simulated_area_difference_ha": 6.0
+        }
+      ]
+    }
+  },
+  "decisions": {
+    "decision_support_disclaimer": "Advisory output only. Not an autonomous firefighting controller.",
+    "high_risk_cells_top_n": [
+      {
+        "record_index": 447,
+        "relative_risk_index": 0.781,
+        "row": 6,
+        "col": 63
+      },
+      {
+        "record_index": 446,
+        "relative_risk_index": 0.7808,
+        "row": 6,
+        "col": 62
+      },
+      {
+        "record_index": 511,
+        "relative_risk_index": 0.777,
+        "row": 7,
+        "col": 63
+      },
+      {
+        "record_index": 381,
+        "relative_risk_index": 0.7765,
+        "row": 5,
+        "col": 61
+      },
+      {
+        "record_index": 445,
+        "relative_risk_index": 0.773,
+        "row": 6,
+        "col": 61
+      },
+      {
+        "record_index": 382,
+        "relative_risk_index": 0.7717,
+        "row": 5,
+        "col": 62
+      },
+      {
+        "record_index": 1254,
+        "relative_risk_index": 0.7716,
+        "row": 19,
+        "col": 38
+      },
+      {
+        "record_index": 1182,
+        "relative_risk_index": 0.7709,
+        "row": 18,
+        "col": 30
+      },
+      {
+        "record_index": 332,
+        "relative_risk_index": 0.7699,
+        "row": 5,
+        "col": 12
+      },
+      {
+        "record_index": 195,
+        "relative_risk_index": 0.7699,
+        "row": 3,
+        "col": 3
+      }
+    ],
+    "high_risk_regions": [
+      {
+        "region": "NE",
+        "record_count": 1024,
+        "mean_relative_risk": 0.6746,
+        "p90_relative_risk": 0.7352
+      },
+      {
+        "region": "NW",
+        "record_count": 1024,
+        "mean_relative_risk": 0.5624,
+        "p90_relative_risk": 0.727
+      },
+      {
+        "region": "SE",
+        "record_count": 1024,
+        "mean_relative_risk": 0.4983,
+        "p90_relative_risk": 0.6239
+      },
+      {
+        "region": "SW",
+        "record_count": 1024,
+        "mean_relative_risk": 0.4773,
+        "p90_relative_risk": 0.5703
+      }
+    ],
+    "fire_front_estimation": {
+      "detected": false,
+      "reason": "no_fire_status_or_burning_neighbor_data"
+    },
+    "risk_grouping_summary": {
+      "executed": true,
+      "method": "pure_numpy_kmeans",
+      "features_used": [
+        "fuel_moisture",
+        "humidity_pct",
+        "wind_speed_ms",
+        "temperature_c",
+        "vegetation_density",
+        "slope_deg"
+      ],
+      "rows_clustered": 4096,
+      "rows_skipped_due_to_missing": 0,
+      "clusters": [
+        {
+          "cluster_id": 1,
+          "count": 1981,
+          "mean_relative_risk": 0.664,
+          "tier_label": "high_relative_risk"
+        },
+        {
+          "cluster_id": 2,
+          "count": 1462,
+          "mean_relative_risk": 0.5026,
+          "tier_label": "moderate_relative_risk"
+        },
+        {
+          "cluster_id": 0,
+          "count": 653,
+          "mean_relative_risk": 0.3302,
+          "tier_label": "low_relative_risk"
+        }
+      ]
+    },
+    "resource_allocation": {
+      "supported": true,
+      "allocation_basis": "relative_regional_risk_share_only",
+      "available_teams_provided": 6,
+      "regional_allocations": [
+        {
+          "region": "NE",
+          "mean_relative_risk": 0.6746,
+          "priority_share": 0.3049,
+          "allocated_teams": 2
+        },
+        {
+          "region": "NW",
+          "mean_relative_risk": 0.5624,
+          "priority_share": 0.2542,
+          "allocated_teams": 2
+        },
+        {
+          "region": "SE",
+          "mean_relative_risk": 0.4983,
+          "priority_share": 0.2252,
+          "allocated_teams": 1
+        },
+        {
+          "region": "SW",
+          "mean_relative_risk": 0.4773,
+          "priority_share": 0.2157,
+          "allocated_teams": 1
+        }
+      ],
+      "note": "Proportional heuristic allocation only; adjust for access roads, travel times, and safety zones."
+    },
+    "interception_suggestions": {
+      "supported": true,
+      "source": "physics_informed_ca_simulation_synthetic_approx",
+      "suggested_strategy": "downwind_firebreak_step_2",
+      "sample_cells": [
+        [
+          2,
+          63
+        ],
+        [
+          1,
+          62
+        ],
+        [
+          0,
+          61
+        ]
+      ],
+      "total_barrier_cells": 3,
+      "requested_barrier_cells": 9,
+      "clipped_by_grid_boundary": true,
+      "clipped_cells_count": 6,
+      "simulated_area_difference_ha": 6.0,
+      "uncertainty_note": "Synthetic CA approximation only; NOT a validated real-world fire forecast."
+    },
+    "containment_strategy_comparison": {
+      "executed": true,
+      "method_label": "physics_informed_ca_simulation (synthetic approximation \u2014 unvalidated)",
+      "simulation_disclaimer": "Synthetic CA approximation only; NOT a validated real-world fire forecast.",
+      "ignition_point": [
+        6,
+        63
+      ],
+      "ignition_on_grid_edge": true,
+      "num_steps": 12,
+      "timestep_minutes": 10,
+      "strategies": [
+        {
+          "strategy": "no_intervention_baseline",
+          "final_burning_cells": 8,
+          "final_burned_cells": 22,
+          "final_contained_cells": 0,
+          "final_affected_area_ha": 30.0
+        },
+        {
+          "strategy": "downwind_firebreak_step_2",
+          "requested_barrier_cells": 9,
+          "firebreak_cell_count": 3,
+          "clipped_by_grid_boundary": true,
+          "clipped_cells_count": 6,
+          "firebreak_sample_cells": [
+            [
+              2,
+              63
+            ],
+            [
+              1,
+              62
+            ],
+            [
+              0,
+              61
+            ]
+          ],
+          "final_burning_cells": 7,
+          "final_burned_cells": 17,
+          "final_contained_cells": 3,
+          "final_affected_area_ha": 24.0,
+          "simulated_area_difference_ha": 6.0
+        }
+      ]
+    },
+    "recommended_actions": [
+      "Prioritize monitoring in region NE (highest mean relative risk index: 0.6746).",
+      "Collect verified binary/discrete fire-outcome labels before attempting supervised ignition/spread training.",
+      "Compare simulated downwind firebreak against baseline (simulated difference: 6.0 ha under synthetic approximation; firebreak clipped at grid boundary (3/9 cells))."
+    ],
+    "limitations_and_uncertainty": [
+      "Decision-support recommendations only; requires human incident commander verification.",
+      "No road network, travel time, water source, or real-time crew GPS data were provided.",
+      "Simulated downwind firebreak was clipped by the grid boundary (3/9 requested cells stayed in bounds)."
+    ]
+  },
+  "evaluation_metrics": {
+    "evaluated": false,
+    "reason": "no_valid_binary_labels_for_evaluation"
+  },
+  "limitations_and_uncertainty": [
+    "Decision-support recommendations only; requires human incident commander verification.",
+    "No road network, travel time, water source, or real-time crew GPS data were provided.",
+    "Simulated downwind firebreak was clipped by the grid boundary (3/9 requested cells stayed in bounds).",
+    "Synthetic dataset input: results are NOT validated against real-world wildfires.",
+    "Observed correlations and heuristic risk indices do NOT establish causal relationships.",
+    "No supervised ML model was trained during this run; ML metrics are NOT reported."
+  ]
+}

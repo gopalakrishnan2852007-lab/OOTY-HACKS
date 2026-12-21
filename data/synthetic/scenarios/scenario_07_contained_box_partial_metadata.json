@@ -1,0 +1,303 @@
+{
+  "scenario": {
+    "scenario_id": "scenario_07_contained_box_partial",
+    "description": "High-risk NW wind (blowing SE) with angled containment line",
+    "seed": 107,
+    "terrain_seed": 49,
+    "num_steps": 24,
+    "ignition_points": [
+      [
+        22,
+        22
+      ]
+    ],
+    "wind_speed_ms": 10.0,
+    "wind_direction_deg": 315.0,
+    "temperature_offset_c": 7.0,
+    "humidity_offset_pct": -16.0,
+    "moisture_offset": -0.07,
+    "containment_actions": [
+      {
+        "step": 2,
+        "cells_count": 19,
+        "suppress_burning": false,
+        "cells": [
+          [
+            20,
+            32
+          ],
+          [
+            21,
+            31
+          ],
+          [
+            22,
+            31
+          ],
+          [
+            23,
+            30
+          ],
+          [
+            24,
+            30
+          ],
+          [
+            25,
+            29
+          ],
+          [
+            26,
+            29
+          ],
+          [
+            27,
+            28
+          ],
+          [
+            28,
+            28
+          ],
+          [
+            29,
+            27
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            33,
+            25
+          ],
+          [
+            34,
+            24
+          ],
+          [
+            35,
+            24
+          ],
+          [
+            36,
+            23
+          ],
+          [
+            37,
+            23
+          ],
+          [
+            38,
+            22
+          ]
+        ]
+      },
+      {
+        "step": 6,
+        "cells_count": 19,
+        "suppress_burning": false,
+        "cells": [
+          [
+            26,
+            38
+          ],
+          [
+            27,
+            37
+          ],
+          [
+            28,
+            37
+          ],
+          [
+            29,
+            36
+          ],
+          [
+            30,
+            36
+          ],
+          [
+            31,
+            35
+          ],
+          [
+            32,
+            35
+          ],
+          [
+            33,
+            34
+          ],
+          [
+            34,
+            34
+          ],
+          [
+            35,
+            33
+          ],
+          [
+            36,
+            32
+          ],
+          [
+            37,
+            32
+          ],
+          [
+            38,
+            31
+          ],
+          [
+            39,
+            31
+          ],
+          [
+            40,
+            30
+          ],
+          [
+            41,
+            30
+          ],
+          [
+            42,
+            29
+          ],
+          [
+            43,
+            29
+          ],
+          [
+            44,
+            28
+          ]
+        ]
+      }
+    ]
+  },
+  "resolved_ignition_points": [
+    [
+      22,
+      22
+    ]
+  ],
+  "grid": {
+    "rows": 64,
+    "cols": 64,
+    "cell_size_m": 100.0,
+    "timestep_minutes": 10
+  },
+  "is_synthetic": true,
+  "environment_config": {
+    "grid_rows": 64,
+    "grid_cols": 64,
+    "cell_size_m": 100.0,
+    "timestep_minutes": 10,
+    "elevation_min_m": 800.0,
+    "elevation_max_m": 2200.0,
+    "terrain_sigmas": [
+      12.0,
+      6.0,
+      3.0,
+      1.5
+    ],
+    "terrain_weights": [
+      0.5,
+      0.25,
+      0.15,
+      0.1
+    ],
+    "vegetation_sigmas": [
+      8.0,
+      4.0,
+      2.0
+    ],
+    "vegetation_weights": [
+      0.55,
+      0.3,
+      0.15
+    ],
+    "non_burnable_threshold": 0.14,
+    "grassland_threshold": 0.36,
+    "shrubland_threshold": 0.56,
+    "forest_threshold": 0.76,
+    "moisture_base_min": 0.08,
+    "moisture_base_max": 0.52,
+    "temp_sea_level_ref_c": 26.0,
+    "temp_lapse_rate_c_per_km": 4.5,
+    "temp_spatial_variation_c": 2.0,
+    "humidity_base_pct": 48.0,
+    "humidity_spatial_variation_pct": 10.0,
+    "wind_spatial_speed_jitter_ms": 0.6,
+    "wind_spatial_dir_jitter_deg": 10.0,
+    "min_temp_c": 2.0,
+    "max_temp_c": 48.0,
+    "min_humidity_pct": 5.0,
+    "max_humidity_pct": 100.0,
+    "min_moisture": 0.02,
+    "max_moisture": 0.9,
+    "min_wind_speed_ms": 0.0,
+    "max_wind_speed_ms": 40.0
+  },
+  "spread_model_config": {
+    "base_spread_prob": 0.32,
+    "max_pairwise_prob": 0.95,
+    "diagonal_distance_factor": 0.7071067811865475,
+    "veg_min_factor": 0.3,
+    "veg_density_weight": 1.0,
+    "moisture_decay": 3.2,
+    "temp_ref_c": 25.0,
+    "temp_coeff": 0.02,
+    "humidity_ref_pct": 45.0,
+    "humidity_coeff": 0.012,
+    "weather_factor_min": 0.55,
+    "weather_factor_max": 1.65,
+    "wind_speed_coeff": 0.14,
+    "wind_factor_min": 0.35,
+    "wind_factor_max": 2.8,
+    "slope_coeff": 2.2,
+    "slope_factor_min": 0.5,
+    "slope_factor_max": 2.2,
+    "burn_duration_steps": 3,
+    "fuel_multipliers": {
+      "0": 0.0,
+      "1": 1.15,
+      "2": 1.0,
+      "3": 0.85,
+      "4": 0.72
+    }
+  },
+  "sampling_mode": "frontier_plus_background",
+  "record_counts": {
+    "total_cell_steps_simulated": 98304,
+    "frontier_rows": 1529,
+    "background_rows_sampled": 1455,
+    "rows_saved": 2984,
+    "positive_ignitions": 655
+  },
+  "final_step_summary": {
+    "timestep": 24,
+    "time_minutes": 240,
+    "unburned_cells": 3402,
+    "burning_cells": 170,
+    "burned_cells": 486,
+    "contained_cells": 38,
+    "newly_ignited_cells": 59,
+    "newly_contained_cells": 0,
+    "affected_area_ha": 656.0
+  },
+  "files": {
+    "trajectory_npz": "scenario_07_contained_box_partial.npz",
+    "summary_csv": "scenario_07_contained_box_partial_summary.csv"
+  }
+}
