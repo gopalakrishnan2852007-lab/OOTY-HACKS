@@ -1,0 +1,108 @@
+name: ONNX Export Experiment (gb_regularized)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-and-validate:
+    name: Export gb_regularized to ONNX & Validate Parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository (read-only, no persisted credentials)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Install pinned training dependencies and ONNX tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "numpy==2.5.5" \
+            "scipy==1.18.1" \
+            "scikit-learn==1.10.0" \
+            "joblib==1.6.0" \
+            "pandas==2.3.3"
+          python -m pip install skl2onnx onnx onnxruntime
+          python -c "
+          import numpy, scipy, sklearn, joblib, pandas
+          assert numpy.__version__ == '2.5.5', f'numpy drifted: {numpy.__version__}'
+          assert scipy.__version__ == '1.18.1', f'scipy drifted: {scipy.__version__}'
+          assert sklearn.__version__ == '1.10.0', f'sklearn drifted: {sklearn.__version__}'
+          assert joblib.__version__ == '1.6.0', f'joblib drifted: {joblib.__version__}'
+          assert pandas.__version__ == '2.3.3', f'pandas drifted: {pandas.__version__}'
+          print('Pinned training versions preserved exactly.')
+          "
+
+      - name: Record installed dependency versions
+        if: always()
+        run: |
+          mkdir -p onnx_export_out
+          {
+            echo "=== Python ==="
+            python --version
+            echo ""
+            echo "=== Platform ==="
+            uname -a
+            echo ""
+            echo "=== Installed Packages (pip freeze) ==="
+            python -m pip freeze
+          } > onnx_export_out/dependency_versions.txt
+          cat onnx_export_out/dependency_versions.txt
+
+      - name: Verify integrity, convert to ONNX, and run parity validation
+        run: |
+          python scripts/onnx_export/convert_and_validate_gb_onnx.py \
+            --model models/fire_spread_baseline_selected.joblib \
+            --metadata models/fire_spread_baseline_metadata.json \
+            --data data/synthetic/fire_training.csv \
+            --expected-sha256 C1BC0579799C06B59E8EF84C431FB50E07D989C4150A2A72BB5A8A83F1AEF354 \
+            --out-onnx onnx_export_out/fire_spread_baseline_selected.onnx \
+            --out-report onnx_export_out/onnx_parity_report.json \
+            --out-integrity onnx_export_out/model_integrity_report.txt \
+            --opset 17
+
+      - name: Upload fire_spread_baseline_selected.onnx
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fire_spread_baseline_selected.onnx
+          path: onnx_export_out/fire_spread_baseline_selected.onnx
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload onnx_parity_report.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: onnx_parity_report.json
+          path: onnx_export_out/onnx_parity_report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload dependency_versions.txt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency_versions.txt
+          path: onnx_export_out/dependency_versions.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload model_integrity_report.txt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model_integrity_report.txt
+          path: onnx_export_out/model_integrity_report.txt
+          if-no-files-found: warn
+          retention-days: 14
