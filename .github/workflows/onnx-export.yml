@@ -2,6 +2,9 @@ name: ONNX Export Experiment (gb_regularized)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - experiment/onnx-export-ci
 
 permissions:
   contents: read
