@@ -18,6 +18,7 @@ Strict guarantees:
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -70,6 +71,9 @@ CONTAINMENT_STRATEGIES: Tuple[str, ...] = (
     "uncertainty_aware",
     "robust_ensemble",
 )
+
+EXPERIMENTAL_STRATEGIES: Tuple[str, ...] = ("joint_assignment", "predictive_firebreak")
+ALL_CONTAINMENT_STRATEGIES: Tuple[str, ...] = CONTAINMENT_STRATEGIES + EXPERIMENTAL_STRATEGIES
 
 
 @dataclass
@@ -289,6 +293,70 @@ def _build_robust_ensemble_grids(
     return np.mean(stack, axis=0), np.std(stack, axis=0), members_exp
 
 
+def _solve_max_weight_bipartite(util_matrix: np.ndarray) -> List[int]:
+    """Deterministic pure-Python/NumPy Hungarian max-weight matching for K x N (K <= N).
+
+    Returns a list `match_col` of length K where `match_col[i]` is the assigned column index.
+    """
+    n_rows, n_cols = util_matrix.shape
+    if n_rows == 0:
+        return []
+    if n_cols < n_rows:
+        raise ValueError(f"Expected n_cols >= n_rows for bipartite matching, got {n_rows}x{n_cols}")
+
+    max_u = float(np.max(util_matrix))
+    cost = max_u - util_matrix  # Minimize non-negative cost
+
+    u = np.zeros(n_rows + 1, dtype=np.float64)
+    v = np.zeros(n_cols + 1, dtype=np.float64)
+    p = np.zeros(n_cols + 1, dtype=np.int32)
+    way = np.zeros(n_cols + 1, dtype=np.int32)
+
+    for i in range(1, n_rows + 1):
+        p[0] = i
+        j0 = 0
+        minv = np.full(n_cols + 1, float("inf"), dtype=np.float64)
+        used = np.zeros(n_cols + 1, dtype=bool)
+        row_cost = cost[i - 1]
+        while True:
+            used[j0] = True
+            i0 = int(p[j0])
+            delta = float("inf")
+            j1 = 0
+            cur_row = cost[i0 - 1] if i0 != i else row_cost
+            u_i0 = u[i0]
+            for j in range(1, n_cols + 1):
+                if not used[j]:
+                    cur = float(cur_row[j - 1]) - u_i0 - v[j]
+                    if cur < minv[j]:
+                        minv[j] = cur
+                        way[j] = j0
+                    if minv[j] < delta:
+                        delta = minv[j]
+                        j1 = j
+            for j in range(n_cols + 1):
+                if used[j]:
+                    u[p[j]] += delta
+                    v[j] -= delta
+                else:
+                    minv[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while True:
+            j1 = int(way[j0])
+            p[j0] = p[j1]
+            j0 = j1
+            if j0 == 0:
+                break
+
+    result = [-1] * n_rows
+    for j in range(1, n_cols + 1):
+        if p[j] > 0:
+            result[int(p[j]) - 1] = j - 1
+    return result
+
+
 def allocate_units_for_checkpoint(
     *,
     strategy: str,
@@ -299,9 +367,10 @@ def allocate_units_for_checkpoint(
     weather_now: WeatherFieldState,
     already_suppressed: Optional[np.ndarray] = None,
     ensemble_mean_std: Optional[Tuple[np.ndarray, np.ndarray, List[np.ndarray]]] = None,
+    firebreak_use_uncertainty_filter: bool = True,
 ) -> ContainmentPlan:
     """Allocate available units at checkpoint T without duplicate or invalid targets."""
-    if strategy not in CONTAINMENT_STRATEGIES:
+    if strategy not in ALL_CONTAINMENT_STRATEGIES:
         raise ValueError(f"Unknown containment strategy: {strategy!r}")
 
     suppressed_mask = (
@@ -345,11 +414,16 @@ def allocate_units_for_checkpoint(
     total_exp_prev = 0.0
     cooldown_violations = 0
     allocation_conflicts = 0
+    notes: List[str] = []
 
-    for u in units:
-        if not u.is_available_for_assignment():
-            decisions.append(
-                UnitAllocationDecision(
+    if strategy == "joint_assignment":
+        avail_indices = [idx for idx, u in enumerate(units) if u.is_available_for_assignment()]
+        cand_count = len(candidates)
+        dec_by_idx: Dict[int, UnitAllocationDecision] = {}
+
+        for idx, u in enumerate(units):
+            if not u.is_available_for_assignment():
+                dec_by_idx[idx] = UnitAllocationDecision(
                     u.unit_id,
                     None,
                     None,
@@ -359,76 +433,270 @@ def allocate_units_for_checkpoint(
                     0.0,
                     f"unavailable_status={u.status.value}_cd={u.cooldown_remaining}_cap={u.remaining_capacity}",
                 )
-            )
-            continue
 
-        best_target: Optional[Tuple[int, int]] = None
-        best_util = -1e9
-        best_exp = 0.0
-        best_unc_pen = 0.0
-        best_tsteps = 0.0
+        if avail_indices and cand_count > 0:
+            k_avail = len(avail_indices)
+            n_cols = cand_count + k_avail
+            util_mat = np.full((k_avail, n_cols), -1e9, dtype=np.float64)
+            exp_mat = np.zeros((k_avail, cand_count), dtype=np.float64)
+            pen_mat = np.zeros((k_avail, cand_count), dtype=np.float64)
+            tstep_mat = np.zeros((k_avail, cand_count), dtype=np.float64)
 
-        for r, c in candidates:
-            if (r, c) in assigned_targets or not eligible_mask[r, c]:
-                continue
-            dist = math.hypot(r - u.row, c - u.col)
-            t_steps = max(0.0, (dist - u.operating_range_cells) / max(u.speed_cells_per_step, 1e-6))
-            reach_disc = math.exp(-0.22 * t_steps)
-            ep = float(exp_prev[r, c])
-            u30 = float(forecast.uncertainty_30m[r, c])
-            u60 = float(forecast.uncertainty_60m[r, c])
+            for r_i, u_idx in enumerate(avail_indices):
+                u = units[u_idx]
+                for c_j, (r, c) in enumerate(candidates):
+                    dist = math.hypot(r - u.row, c - u.col)
+                    t_steps = max(
+                        0.0, (dist - u.operating_range_cells) / max(u.speed_cells_per_step, 1e-6)
+                    )
+                    reach_disc = math.exp(-0.22 * t_steps)
+                    ep = float(exp_prev[r, c])
+                    u30 = float(forecast.uncertainty_30m[r, c])
+                    u60 = float(forecast.uncertainty_60m[r, c])
+                    unc_pen = 0.35 * u30 * ep * reach_disc + 0.12 * u60
+                    util = ep * reach_disc * (1.0 - 0.35 * u30) - 0.12 * u60 - 0.04 * t_steps
+                    util_mat[r_i, c_j] = util
+                    exp_mat[r_i, c_j] = ep * reach_disc
+                    pen_mat[r_i, c_j] = unc_pen
+                    tstep_mat[r_i, c_j] = t_steps
+                # Dedicated dummy idle column with 0.0 utility
+                util_mat[r_i, cand_count + r_i] = 0.0
 
-            if strategy == "conventional_nearest":
-                # Focus on active burning / high-p_burning nearest cells, no forecast/uncertainty awareness
-                active_sig = float(recon.p_burning[r, c])
-                if active_sig < 0.08:
-                    active_sig = float(recon.p_affected[r, c]) * 0.5
-                util = active_sig / (1.0 + 0.35 * dist)
-                unc_pen = 0.0
-            elif strategy == "probability_greedy":
-                util = ep * reach_disc
-                unc_pen = 0.0
-            elif strategy == "uncertainty_aware":
-                unc_pen = 0.35 * u30 * ep * reach_disc + 0.12 * u60
-                util = ep * reach_disc * (1.0 - 0.35 * u30) - 0.12 * u60 - 0.04 * t_steps
-            else:  # robust_ensemble
-                m_val = float(ens_mean[r, c])
-                s_val = float(ens_std[r, c])
-                unc_pen = 0.40 * s_val * reach_disc
-                util = (m_val - 0.40 * s_val) * reach_disc - 0.04 * t_steps
-
-            if util > best_util:
-                best_util = util
-                best_target = (r, c)
-                best_exp = ep * reach_disc
-                best_unc_pen = unc_pen
-                best_tsteps = t_steps
-
-        # Only deploy if utility is genuinely positive (avoid chasing high-uncertainty zero-risk cells)
-        if best_target is None or (strategy in ("uncertainty_aware", "robust_ensemble") and best_util <= 0.0):
-            decisions.append(
-                UnitAllocationDecision(
+            matched_cols = _solve_max_weight_bipartite(util_mat)
+            for r_i, u_idx in enumerate(avail_indices):
+                u = units[u_idx]
+                col_j = matched_cols[r_i]
+                if col_j < 0 or col_j >= cand_count or util_mat[r_i, col_j] <= 0.0:
+                    dec_by_idx[u_idx] = UnitAllocationDecision(
+                        u.unit_id, None, None, 0.0, 0.0, 0.0, 0.0, "no_positive_utility_target"
+                    )
+                else:
+                    target = candidates[col_j]
+                    if target in assigned_targets:
+                        allocation_conflicts += 1
+                    assigned_targets.add(target)
+                    exp_val = float(exp_mat[r_i, col_j])
+                    total_exp_prev += exp_val
+                    dec_by_idx[u_idx] = UnitAllocationDecision(
+                        unit_id=u.unit_id,
+                        target_row=target[0],
+                        target_col=target[1],
+                        utility=float(util_mat[r_i, col_j]),
+                        expected_prevented_spread=exp_val,
+                        uncertainty_penalty=float(pen_mat[r_i, col_j]),
+                        travel_steps=float(tstep_mat[r_i, col_j]),
+                        reason="joint_assignment_matched",
+                    )
+        else:
+            for u_idx in avail_indices:
+                u = units[u_idx]
+                dec_by_idx[u_idx] = UnitAllocationDecision(
                     u.unit_id, None, None, 0.0, 0.0, 0.0, 0.0, "no_positive_utility_target"
                 )
-            )
-            continue
 
-        if best_target in assigned_targets:
-            allocation_conflicts += 1
-        assigned_targets.add(best_target)
-        total_exp_prev += best_exp
-        decisions.append(
-            UnitAllocationDecision(
-                unit_id=u.unit_id,
-                target_row=best_target[0],
-                target_col=best_target[1],
-                utility=best_util,
-                expected_prevented_spread=best_exp,
-                uncertainty_penalty=best_unc_pen,
-                travel_steps=best_tsteps,
-                reason=f"{strategy}_selected",
-            )
+        decisions = [dec_by_idx[i] for i in range(len(units))]
+    elif strategy == "predictive_firebreak":
+        from backend.blackout.firebreak_adapter import propose_local_firebreaks
+
+        batch = propose_local_firebreaks(
+            units=units,
+            recon=recon,
+            forecast=forecast,
+            terrain=terrain,
+            weather_now=weather_now,
+            suppressed_mask=suppressed_mask,
+            exp_prev=exp_prev,
+            use_uncertainty_filter=firebreak_use_uncertainty_filter,
         )
+        barrier_target_by_unit: Dict[str, Tuple[int, int]] = dict(batch.unit_to_barrier_cell)
+        if batch.proposed_barrier_cells:
+            notes.append(
+                "firebreak_proposed_cells:"
+                + ";".join(f"{r},{c}" for r, c in batch.proposed_barrier_cells)
+            )
+        if batch.accepted_barrier_cells:
+            notes.append(
+                "firebreak_accepted_cells:"
+                + ";".join(f"{r},{c}" for r, c in batch.accepted_barrier_cells)
+            )
+        if batch.accepted_proposals:
+            notes.append(
+                f"firebreak_feasible:barriers={len(batch.accepted_proposals)},cells={len(batch.accepted_barrier_cells)},comps={batch.components_detected}"
+            )
+        for rej in batch.rejected_reasons:
+            notes.append(f"firebreak_rejected:{rej}")
+
+        for u in units:
+            if not u.is_available_for_assignment():
+                decisions.append(
+                    UnitAllocationDecision(
+                        u.unit_id,
+                        None,
+                        None,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        f"unavailable_status={u.status.value}_cd={u.cooldown_remaining}_cap={u.remaining_capacity}",
+                    )
+                )
+                continue
+
+            if u.unit_id in barrier_target_by_unit and barrier_target_by_unit[u.unit_id] not in assigned_targets:
+                br, bc = barrier_target_by_unit[u.unit_id]
+                dist = math.hypot(br - u.row, bc - u.col)
+                t_steps = max(0.0, (dist - u.operating_range_cells) / max(u.speed_cells_per_step, 1e-6))
+                reach_disc = math.exp(-0.22 * t_steps)
+                ep = float(exp_prev[br, bc])
+                u30 = float(forecast.uncertainty_30m[br, bc])
+                u60 = float(forecast.uncertainty_60m[br, bc])
+                unc_pen = 0.35 * u30 * ep * reach_disc + 0.12 * u60
+                util = ep * reach_disc * (1.0 - 0.35 * u30) - 0.12 * u60 - 0.04 * t_steps
+                assigned_targets.add((br, bc))
+                total_exp_prev += ep * reach_disc
+                decisions.append(
+                    UnitAllocationDecision(
+                        unit_id=u.unit_id,
+                        target_row=br,
+                        target_col=bc,
+                        utility=util,
+                        expected_prevented_spread=ep * reach_disc,
+                        uncertainty_penalty=unc_pen,
+                        travel_steps=t_steps,
+                        reason="predictive_firebreak_barrier",
+                    )
+                )
+                continue
+
+            # Fallback / surplus unit: uncertainty_aware selection disjoint from assigned_targets
+            best_target: Optional[Tuple[int, int]] = None
+            best_util = -1e9
+            best_exp = 0.0
+            best_unc_pen = 0.0
+            best_tsteps = 0.0
+            for r, c in candidates:
+                if (r, c) in assigned_targets or not eligible_mask[r, c]:
+                    continue
+                dist = math.hypot(r - u.row, c - u.col)
+                t_steps = max(0.0, (dist - u.operating_range_cells) / max(u.speed_cells_per_step, 1e-6))
+                reach_disc = math.exp(-0.22 * t_steps)
+                ep = float(exp_prev[r, c])
+                u30 = float(forecast.uncertainty_30m[r, c])
+                u60 = float(forecast.uncertainty_60m[r, c])
+                unc_pen = 0.35 * u30 * ep * reach_disc + 0.12 * u60
+                util = ep * reach_disc * (1.0 - 0.35 * u30) - 0.12 * u60 - 0.04 * t_steps
+                if util > best_util:
+                    best_util = util
+                    best_target = (r, c)
+                    best_exp = ep * reach_disc
+                    best_unc_pen = unc_pen
+                    best_tsteps = t_steps
+
+            if best_target is None or best_util <= 0.0:
+                decisions.append(
+                    UnitAllocationDecision(
+                        u.unit_id, None, None, 0.0, 0.0, 0.0, 0.0, "no_positive_utility_target"
+                    )
+                )
+                continue
+            assigned_targets.add(best_target)
+            total_exp_prev += best_exp
+            decisions.append(
+                UnitAllocationDecision(
+                    unit_id=u.unit_id,
+                    target_row=best_target[0],
+                    target_col=best_target[1],
+                    utility=best_util,
+                    expected_prevented_spread=best_exp,
+                    uncertainty_penalty=best_unc_pen,
+                    travel_steps=best_tsteps,
+                    reason="predictive_firebreak_fallback_ua",
+                )
+            )
+    else:
+        for u in units:
+            if not u.is_available_for_assignment():
+                decisions.append(
+                    UnitAllocationDecision(
+                        u.unit_id,
+                        None,
+                        None,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        f"unavailable_status={u.status.value}_cd={u.cooldown_remaining}_cap={u.remaining_capacity}",
+                    )
+                )
+                continue
+
+            best_target: Optional[Tuple[int, int]] = None
+            best_util = -1e9
+            best_exp = 0.0
+            best_unc_pen = 0.0
+            best_tsteps = 0.0
+
+            for r, c in candidates:
+                if (r, c) in assigned_targets or not eligible_mask[r, c]:
+                    continue
+                dist = math.hypot(r - u.row, c - u.col)
+                t_steps = max(0.0, (dist - u.operating_range_cells) / max(u.speed_cells_per_step, 1e-6))
+                reach_disc = math.exp(-0.22 * t_steps)
+                ep = float(exp_prev[r, c])
+                u30 = float(forecast.uncertainty_30m[r, c])
+                u60 = float(forecast.uncertainty_60m[r, c])
+
+                if strategy == "conventional_nearest":
+                    # Focus on active burning / high-p_burning nearest cells, no forecast/uncertainty awareness
+                    active_sig = float(recon.p_burning[r, c])
+                    if active_sig < 0.08:
+                        active_sig = float(recon.p_affected[r, c]) * 0.5
+                    util = active_sig / (1.0 + 0.35 * dist)
+                    unc_pen = 0.0
+                elif strategy == "probability_greedy":
+                    util = ep * reach_disc
+                    unc_pen = 0.0
+                elif strategy == "uncertainty_aware":
+                    unc_pen = 0.35 * u30 * ep * reach_disc + 0.12 * u60
+                    util = ep * reach_disc * (1.0 - 0.35 * u30) - 0.12 * u60 - 0.04 * t_steps
+                else:  # robust_ensemble
+                    m_val = float(ens_mean[r, c])
+                    s_val = float(ens_std[r, c])
+                    unc_pen = 0.40 * s_val * reach_disc
+                    util = (m_val - 0.40 * s_val) * reach_disc - 0.04 * t_steps
+
+                if util > best_util:
+                    best_util = util
+                    best_target = (r, c)
+                    best_exp = ep * reach_disc
+                    best_unc_pen = unc_pen
+                    best_tsteps = t_steps
+
+            # Only deploy if utility is genuinely positive (avoid chasing high-uncertainty zero-risk cells)
+            if best_target is None or (strategy in ("uncertainty_aware", "robust_ensemble") and best_util <= 0.0):
+                decisions.append(
+                    UnitAllocationDecision(
+                        u.unit_id, None, None, 0.0, 0.0, 0.0, 0.0, "no_positive_utility_target"
+                    )
+                )
+                continue
+
+            if best_target in assigned_targets:
+                allocation_conflicts += 1
+            assigned_targets.add(best_target)
+            total_exp_prev += best_exp
+            decisions.append(
+                UnitAllocationDecision(
+                    unit_id=u.unit_id,
+                    target_row=best_target[0],
+                    target_col=best_target[1],
+                    utility=best_util,
+                    expected_prevented_spread=best_exp,
+                    uncertainty_penalty=best_unc_pen,
+                    travel_steps=best_tsteps,
+                    reason=f"{strategy}_selected",
+                )
+            )
 
     # Decision stability across ensemble members (Jaccard overlap of top-6 targets)
     stability = 1.0
@@ -452,6 +720,7 @@ def allocate_units_for_checkpoint(
         decision_stability=float(stability),
         cooldown_violations=cooldown_violations,
         allocation_conflicts=allocation_conflicts,
+        notes=notes,
     )
 
 
@@ -544,7 +813,7 @@ def run_phase4_cal01_evaluation(
     results_by_forecast_and_strategy: Dict[str, Dict[str, Any]] = {}
 
     for f_method in forecast_methods:
-        strat_records: Dict[str, List[Dict[str, Any]]] = {s: [] for s in CONTAINMENT_STRATEGIES}
+        strat_records: Dict[str, List[Dict[str, Any]]] = {s: [] for s in ALL_CONTAINMENT_STRATEGIES}
 
         for T in sorted_ckpts:
             past_ckpts = tuple(c for c in sorted_ckpts if c < T)
@@ -579,7 +848,8 @@ def run_phase4_cal01_evaluation(
             new3_t = truth_T["new_affected_3"].reshape((GRID_ROWS, GRID_COLS))
             new6_t = truth_T["new_affected_6"].reshape((GRID_ROWS, GRID_COLS))
 
-            for strat in CONTAINMENT_STRATEGIES:
+            for strat in ALL_CONTAINMENT_STRATEGIES:
+                t_strat_start = time.perf_counter()
                 units = [u.copy() for u in base_units]
                 suppressed = np.zeros((GRID_ROWS, GRID_COLS), dtype=bool)
                 suppressed_30m = np.zeros((GRID_ROWS, GRID_COLS), dtype=bool)
@@ -608,6 +878,7 @@ def run_phase4_cal01_evaluation(
                     cd_viol += step_cd_v
                     if h == 3:
                         suppressed_30m = suppressed.copy()
+                strat_elapsed = float(time.perf_counter() - t_strat_start)
 
                 n_sup = int(suppressed.sum())
                 # Post-hoc counterfactual evaluation against CAL01 truth
@@ -646,6 +917,7 @@ def run_phase4_cal01_evaluation(
                         "actual_true_hits_60m": true_hit_60,
                         "decision_stability": float(np.mean(stabilities)),
                         "false_intervention_rate": false_int_rate,
+                        "runtime_seconds": strat_elapsed,
                     }
                 )
 
@@ -667,6 +939,8 @@ def run_phase4_cal01_evaluation(
                 "mean_actual_true_hits_60m": float(np.mean([r["actual_true_hits_60m"] for r in recs])),
                 "mean_decision_stability": float(np.mean([r["decision_stability"] for r in recs])),
                 "mean_false_intervention_rate": float(np.mean([r["false_intervention_rate"] for r in recs])),
+                "total_runtime_seconds": float(sum(r["runtime_seconds"] for r in recs)),
+                "mean_runtime_seconds": float(np.mean([r["runtime_seconds"] for r in recs])),
                 "per_checkpoint": recs,
             }
         results_by_forecast_and_strategy[f_method] = summary

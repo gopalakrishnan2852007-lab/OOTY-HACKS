@@ -882,6 +882,23 @@ export interface BlackoutSummaryResponse {
     output_files_sha256: Record<string, string>;
   } | null;
   cal01_evaluation_metrics: Record<string, unknown> | null;
+  cal01_baseline_comparison?: {
+    selected_baseline_30m: string;
+    selected_baseline_60m: string;
+    rolling_origin_checkpoints: number[];
+    cold_start_checkpoint: number;
+    rolling_origin_summary: Record<
+      string,
+      Record<
+        '30m' | '60m',
+        {
+          brier_score: number;
+          pr_auc_average_precision: number;
+          ece_10bin: number;
+        }
+      >
+    >;
+  } | null;
   active_job: BlackoutJobStatus | null;
 }
 
@@ -898,6 +915,7 @@ export interface BlackoutScenarioCheckpointResponse {
     weather_method: string | null;
     directly_observed_cells?: number | null;
     unobserved_cells: number | null;
+    sensor_provenance_counts?: Record<string, number> | null;
     mean_uncertainty_30m: number;
     mean_uncertainty_60m: number;
   };

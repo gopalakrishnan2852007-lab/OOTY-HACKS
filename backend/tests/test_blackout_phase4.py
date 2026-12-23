@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from backend.blackout.containment_optimizer import (
+    ALL_CONTAINMENT_STRATEGIES,
     CONTAINMENT_STRATEGIES,
     allocate_units_for_checkpoint,
     load_blackout_units,
@@ -300,7 +301,7 @@ class TestBlackoutPhase4(unittest.TestCase):
         )
 
     def test_10_no_non_burnable_containment_targets(self) -> None:
-        for strat in CONTAINMENT_STRATEGIES:
+        for strat in ALL_CONTAINMENT_STRATEGIES:
             plan = allocate_units_for_checkpoint(
                 strategy=strat,
                 units=[u.copy() for u in self.units],
@@ -312,6 +313,127 @@ class TestBlackoutPhase4(unittest.TestCase):
             for d in plan.decisions:
                 if d.target_row is not None:
                     self.assertTrue(self.terrain.burnable_mask[d.target_row, d.target_col])
+
+    def test_12_joint_assignment_beats_greedy_on_swap_scenario(self) -> None:
+        u1 = self.units[0].copy()
+        u2 = self.units[1].copy()
+        u1.row, u1.col, u1.speed_cells_per_step, u1.operating_range_cells = 20, 15, 1.0, 0.0
+        u2.row, u2.col, u2.speed_cells_per_step, u2.operating_range_cells = 20, 17, 1.0, 0.0
+
+        p30 = np.zeros((GRID_ROWS, GRID_COLS), dtype=float)
+        p60 = np.zeros((GRID_ROWS, GRID_COLS), dtype=float)
+        # Cell A=(20,16): dist 1 from both U1 and U2; Cell B=(20,14): dist 1 from U1, dist 3 from U2
+        p30[20, 16], p60[20, 16] = 1.0, 1.0
+        p30[20, 14], p60[20, 14] = 0.90, 0.90
+
+        f_swap = ForecastResult(
+            scenario_id="CAL01",
+            checkpoint_step=18,
+            model_id="physics_spread",
+            p_burning_now=np.zeros((GRID_ROWS, GRID_COLS), dtype=float),
+            p_affected_now=np.zeros((GRID_ROWS, GRID_COLS), dtype=float),
+            p_new_affected_30m=p30,
+            p_new_affected_60m=p60,
+            uncertainty_30m=np.zeros((GRID_ROWS, GRID_COLS), dtype=float),
+            uncertainty_60m=np.zeros((GRID_ROWS, GRID_COLS), dtype=float),
+            burnable=self.terrain.burnable_mask,
+            provenance=self.forecast.provenance,
+        )
+
+        greedy_plan = allocate_units_for_checkpoint(
+            strategy="uncertainty_aware",
+            units=[u1.copy(), u2.copy()],
+            recon=self.recon,
+            forecast=f_swap,
+            terrain=self.terrain,
+            weather_now=self.weather,
+        )
+        joint_plan = allocate_units_for_checkpoint(
+            strategy="joint_assignment",
+            units=[u1.copy(), u2.copy()],
+            recon=self.recon,
+            forecast=f_swap,
+            terrain=self.terrain,
+            weather_now=self.weather,
+        )
+
+        g_map = {d.unit_id: d for d in greedy_plan.decisions}
+        j_map = {d.unit_id: d for d in joint_plan.decisions}
+        self.assertEqual((g_map[u1.unit_id].target_row, g_map[u1.unit_id].target_col), (20, 16))
+        self.assertEqual((g_map[u2.unit_id].target_row, g_map[u2.unit_id].target_col), (20, 14))
+        self.assertEqual((j_map[u1.unit_id].target_row, j_map[u1.unit_id].target_col), (20, 14))
+        self.assertEqual((j_map[u2.unit_id].target_row, j_map[u2.unit_id].target_col), (20, 16))
+
+        greedy_total_util = sum(d.utility for d in greedy_plan.decisions)
+        joint_total_util = sum(d.utility for d in joint_plan.decisions)
+        self.assertGreater(joint_total_util, greedy_total_util)
+
+    def test_13_joint_assignment_constraints_idle_and_determinism(self) -> None:
+        self.assertEqual(len(CONTAINMENT_STRATEGIES), 5)
+        self.assertIn("joint_assignment", ALL_CONTAINMENT_STRATEGIES)
+
+        units = [u.copy() for u in self.units]
+        units[0].status = UnitStatus.COOLDOWN
+        units[0].cooldown_remaining = 2
+        units[1].remaining_capacity = 0
+
+        p1 = allocate_units_for_checkpoint(
+            strategy="joint_assignment",
+            units=[u.copy() for u in units],
+            recon=self.recon,
+            forecast=self.forecast,
+            terrain=self.terrain,
+            weather_now=self.weather,
+        )
+        p2 = allocate_units_for_checkpoint(
+            strategy="joint_assignment",
+            units=[u.copy() for u in units],
+            recon=self.recon,
+            forecast=self.forecast,
+            terrain=self.terrain,
+            weather_now=self.weather,
+        )
+        self.assertEqual(p1.allocation_conflicts, 0)
+        self.assertEqual(p1.cooldown_violations, 0)
+        d_map = {d.unit_id: d for d in p1.decisions}
+        self.assertIsNone(d_map["U1"].target_row)
+        self.assertIsNone(d_map["U2"].target_row)
+        targets = [(d.target_row, d.target_col) for d in p1.decisions if d.target_row is not None]
+        self.assertEqual(len(targets), len(set(targets)))
+        self.assertEqual(
+            [(d.target_row, d.target_col, d.utility) for d in p1.decisions],
+            [(d.target_row, d.target_col, d.utility) for d in p2.decisions],
+        )
+
+        # Zero-risk high-uncertainty grid -> all units must choose dummy idle assignment
+        f_zero = ForecastResult(
+            scenario_id="CAL01",
+            checkpoint_step=18,
+            model_id="physics_spread",
+            p_burning_now=np.zeros((GRID_ROWS, GRID_COLS)),
+            p_affected_now=np.zeros((GRID_ROWS, GRID_COLS)),
+            p_new_affected_30m=np.zeros((GRID_ROWS, GRID_COLS)),
+            p_new_affected_60m=np.zeros((GRID_ROWS, GRID_COLS)),
+            uncertainty_30m=np.full((GRID_ROWS, GRID_COLS), 0.95),
+            uncertainty_60m=np.full((GRID_ROWS, GRID_COLS), 0.98),
+            burnable=self.terrain.burnable_mask,
+            provenance=self.forecast.provenance,
+        )
+        r_zero_p = self.recon.p_burning.copy()
+        self.recon.p_burning = np.zeros((GRID_ROWS, GRID_COLS))
+        try:
+            p_idle = allocate_units_for_checkpoint(
+                strategy="joint_assignment",
+                units=[u.copy() for u in self.units],
+                recon=self.recon,
+                forecast=f_zero,
+                terrain=self.terrain,
+                weather_now=self.weather,
+            )
+            for d in p_idle.decisions:
+                self.assertIsNone(d.target_row)
+        finally:
+            self.recon.p_burning = r_zero_p
 
 
 if __name__ == "__main__":

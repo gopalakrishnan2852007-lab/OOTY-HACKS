@@ -19,39 +19,39 @@
     "strict_packet_causality": true,
     "blind_truth_isolated": true
   },
-  "total_runtime_seconds": 248.4704,
-  "output_generation_seconds": 4.545,
+  "total_runtime_seconds": 201.7957,
+  "output_generation_seconds": 4.2055,
   "peak_traced_memory_mb": 55.15,
   "peak_process_working_set_mb": null,
   "per_scenario_runtime": {
     "CAL01": {
-      "scenario_wall_seconds": 99.9865,
+      "scenario_wall_seconds": 77.2929,
       "per_checkpoint_seconds": {
-        "18": 18.3203,
-        "30": 20.883,
-        "42": 22.7061,
-        "54": 18.7892,
-        "66": 17.6222
+        "18": 11.3266,
+        "30": 12.614,
+        "42": 15.9037,
+        "54": 15.9404,
+        "66": 20.0867
       }
     },
     "BLIND01": {
-      "scenario_wall_seconds": 59.0497,
+      "scenario_wall_seconds": 52.5011,
       "per_checkpoint_seconds": {
-        "18": 10.5193,
-        "30": 10.361,
-        "42": 11.8258,
-        "54": 12.7543,
-        "66": 12.1672
+        "18": 10.0386,
+        "30": 10.0202,
+        "42": 10.3657,
+        "54": 9.9354,
+        "66": 10.7464
       }
     },
     "BLIND02": {
-      "scenario_wall_seconds": 50.5149,
+      "scenario_wall_seconds": 50.3387,
       "per_checkpoint_seconds": {
-        "18": 9.0186,
-        "30": 8.888,
-        "42": 9.7546,
-        "54": 10.1778,
-        "66": 11.2139
+        "18": 9.6801,
+        "30": 8.9895,
+        "42": 9.4858,
+        "54": 10.1251,
+        "66": 10.6652
       }
     }
   },

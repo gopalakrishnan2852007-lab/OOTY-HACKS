@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
+import numpy as np
 import pandas as pd
 
 from backend.api.services import SafeAPIError
@@ -30,10 +31,13 @@ from backend.blackout.schemas import (
     SCENARIO_IDS,
     load_blackout_table,
 )
+from backend.blackout.state_reconstructor import HiddenStateReconstructor
 from backend.blackout.temporal_processor import TemporalObservationProcessor
+from backend.blackout.terrain_adapter import CleanedTerrainGrid, build_cleaned_terrain_grid
 
 
 DEFAULT_BLACKOUT_OUTPUT_DIR = Path("reports") / "blackout_offline_run"
+DEFAULT_BLACKOUT_AUDIT_DIR = Path("reports") / "blackout_audit"
 
 
 def _utc_now_iso() -> str:
@@ -77,11 +81,13 @@ class BlackoutService:
         self,
         *,
         output_dir: Optional[Path] = None,
+        audit_dir: Optional[Path] = None,
         archive_path: Optional[Path] = None,
         has_active_simulation_fn: Optional[Callable[[], bool]] = None,
         pipeline_runner: Optional[Callable[..., Dict[str, Any]]] = None,
     ) -> None:
         self.output_dir = Path(output_dir) if output_dir is not None else DEFAULT_BLACKOUT_OUTPUT_DIR
+        self.audit_dir = Path(audit_dir) if audit_dir is not None else DEFAULT_BLACKOUT_AUDIT_DIR
         self.archive_path = Path(archive_path) if archive_path is not None else BLACKOUT_ARCHIVE_PATH
         self._has_active_sim = has_active_simulation_fn
         self._pipeline_runner = pipeline_runner or run_offline_pipeline
@@ -90,12 +96,13 @@ class BlackoutService:
         self._jobs: Dict[str, BlackoutJob] = {}
         self._active_job_id: Optional[str] = None
         self._processor: Optional[TemporalObservationProcessor] = None
-        self._coverage_cache: Dict[tuple[str, int], tuple[int, int]] = {}
+        self._terrain: Optional[CleanedTerrainGrid] = None
+        self._coverage_cache: Dict[tuple[str, int], tuple[int, int, Dict[str, int]]] = {}
 
     def _get_direct_thermal_coverage(
         self, scenario_id: str, checkpoint_step: int
-    ) -> tuple[Optional[int], Optional[int]]:
-        """Return (directly_observed_cells, unobserved_cells) from causal archive packets, or (None, None)."""
+    ) -> tuple[Optional[int], Optional[int], Optional[Dict[str, int]]]:
+        """Return (directly_observed_cells, unobserved_cells, sensor_provenance_counts) or Nones."""
         key = (scenario_id, int(checkpoint_step))
         with self._lock:
             cached = self._coverage_cache.get(key)
@@ -103,33 +110,51 @@ class BlackoutService:
             return cached
 
         if not self.archive_path.exists():
-            return None, None
+            return None, None, None
 
         try:
             with self._lock:
                 proc = self._processor
-            if proc is None:
+                terrain = self._terrain
+            if proc is None or terrain is None:
                 th_df = load_blackout_table("thermal_packets.csv", archive_path=self.archive_path)
                 wx_df = load_blackout_table("weather_packets.csv", archive_path=self.archive_path)
+                tr_df = load_blackout_table("core_reference/terrain.csv", archive_path=self.archive_path)
                 proc = TemporalObservationProcessor(th_df, wx_df)
+                terrain = build_cleaned_terrain_grid(tr_df)
                 with self._lock:
                     self._processor = proc
+                    self._terrain = terrain
 
             snap = proc.get_snapshot(scenario_id, int(checkpoint_step))
             snap.assert_zero_leakage()
             valid_th = snap.thermal_packets[snap.thermal_packets["is_valid_thermal"]]
             directly_observed = int(valid_th["cell_id"].nunique())
             unobserved = (GRID_ROWS * GRID_COLS) - directly_observed
+
+            recon = HiddenStateReconstructor(proc, terrain).reconstruct_sequence(
+                scenario_id, [int(checkpoint_step)], method="reliability_weighted_fusion"
+            )[0]
+            vals, counts = np.unique(recon.reconstruction_provenance.astype(str), return_counts=True)
+            sensor_prov = {str(k): int(v) for k, v in zip(vals, counts)}
+
             with self._lock:
-                self._coverage_cache[key] = (directly_observed, unobserved)
-            return directly_observed, unobserved
+                self._coverage_cache[key] = (directly_observed, unobserved, sensor_prov)
+            return directly_observed, unobserved, sensor_prov
         except Exception:
-            return None, None
+            return None, None, None
 
     def get_summary(self) -> Dict[str, Any]:
         report_path = self.output_dir / "offline_pipeline_report.json"
         manifest_path = self.output_dir / "run_manifest.json"
         cal_metrics_path = self.output_dir / "CAL01_evaluation_metrics.json"
+        baseline_eval_path = self.audit_dir / "phase3_cal01_forecast_eval.json"
+
+        cal_baselines = (
+            json.loads(baseline_eval_path.read_text(encoding="utf-8"))
+            if baseline_eval_path.exists()
+            else None
+        )
 
         if not report_path.exists() or not manifest_path.exists():
             return {
@@ -141,6 +166,7 @@ class BlackoutService:
                 "report": None,
                 "manifest": None,
                 "cal01_evaluation_metrics": None,
+                "cal01_baseline_comparison": cal_baselines,
                 "active_job": self._get_active_job_dict(),
             }
 
@@ -159,6 +185,7 @@ class BlackoutService:
             "report": report,
             "manifest": manifest,
             "cal01_evaluation_metrics": cal_metrics,
+            "cal01_baseline_comparison": cal_baselines,
             "active_job": self._get_active_job_dict(),
         }
 
@@ -260,8 +287,8 @@ class BlackoutService:
             except Exception:
                 units_info = []
 
-        directly_observed_cells, unobserved_cells = self._get_direct_thermal_coverage(
-            scenario_id, int(checkpoint_step)
+        directly_observed_cells, unobserved_cells, sensor_prov_counts = (
+            self._get_direct_thermal_coverage(scenario_id, int(checkpoint_step))
         )
 
         return {
@@ -277,6 +304,7 @@ class BlackoutService:
                 "weather_method": ckpt_cont.get("weather_method"),
                 "directly_observed_cells": directly_observed_cells,
                 "unobserved_cells": unobserved_cells,
+                "sensor_provenance_counts": sensor_prov_counts,
                 "mean_uncertainty_30m": float(sub["uncertainty_30m"].mean()),
                 "mean_uncertainty_60m": float(sub["uncertainty_60m"].mean()),
             },

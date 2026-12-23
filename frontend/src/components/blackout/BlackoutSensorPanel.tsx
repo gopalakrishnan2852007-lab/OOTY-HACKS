@@ -63,19 +63,33 @@ export const BlackoutSensorPanel: React.FC<BlackoutSensorPanelProps> = ({ data }
 
       <div>
         <div className="text-[11px] uppercase tracking-wider text-[#94a3b8] font-semibold mb-1.5">
-          Cell Provenance Breakdown
+          Sensor / Reconstruction Provenance
         </div>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(prov).map(([k, v]) => (
-            <span
-              key={k}
-              className="text-xs font-mono px-2.5 py-1 rounded bg-[#1a2232] border border-[#2d3748] text-[#cbd5e1]"
-            >
-              {k}: <strong className="text-[#f1f5f9]">{v}</strong>
-            </span>
-          ))}
-        </div>
+        {si.sensor_provenance_counts ? (
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(si.sensor_provenance_counts).map(([k, v]) => (
+              <span
+                key={k}
+                className="text-xs font-mono px-2.5 py-1 rounded bg-[#1a2232] border border-[#2d3748] text-[#cbd5e1]"
+              >
+                {k}: <strong className="text-[#f1f5f9]">{v}</strong>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div className="text-xs text-[#64748b]">
+            Unavailable (original organiser archive not mounted).
+          </div>
+        )}
       </div>
+      {Object.keys(prov).length > 0 && (
+        <div className="text-[11px] text-[#64748b] font-mono">
+          Forecast model provenance:{' '}
+          {Object.entries(prov)
+            .map(([k, v]) => `${k}=${v}`)
+            .join(', ')}
+        </div>
+      )}
     </div>
   );
 };

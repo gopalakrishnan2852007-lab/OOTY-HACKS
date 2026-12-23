@@ -3,6 +3,7 @@ import { ShieldAlert } from 'lucide-react';
 import { BackendUnavailableState } from '../components/BackendUnavailableState';
 import { DemoNotice } from '../components/DemoNotice';
 import { LoadingState } from '../components/LoadingState';
+import { BlackoutBaselineMetricsPanel } from '../components/blackout/BlackoutBaselineMetricsPanel';
 import { BlackoutContainmentPanel } from '../components/blackout/BlackoutContainmentPanel';
 import { BlackoutControlBar } from '../components/blackout/BlackoutControlBar';
 import { BlackoutExecutionStatusBar } from '../components/blackout/BlackoutExecutionStatusBar';
@@ -230,6 +231,7 @@ export const BlackoutCommandCenter: React.FC<BlackoutCommandCenterProps> = ({
                       allocations={
                         checkpointData.containment.strategies[strategy]?.allocations ?? []
                       }
+                      units={checkpointData.units}
                       scenarioId={checkpointData.scenario_id}
                       checkpointStep={checkpointData.checkpoint_step}
                     />
@@ -240,6 +242,7 @@ export const BlackoutCommandCenter: React.FC<BlackoutCommandCenterProps> = ({
                 </div>
 
                 <BlackoutContainmentPanel data={checkpointData} strategy={strategy} />
+                <BlackoutBaselineMetricsPanel comparison={summary.cal01_baseline_comparison} />
               </div>
             )
           )}

@@ -2280,6 +2280,9 @@ class MultiAgentCoordinator:
         reserved_targets: Set[Tuple[int, int]],
         v2_3_cfg: PredictiveV2_3Config,
         active_plans: List[IncidentBarrierPlan],
+        *,
+        remaining_steps: Optional[int] = None,
+        total_steps: Optional[int] = None,
     ) -> Tuple[str, bool, Optional[str], Dict[Tuple[str, Tuple[int, int]], str], Dict[str, Any]]:
         """V2.3: Resource-aware direct-attack-first gating + threat-ordered multi-incident allocation.
 
@@ -2365,6 +2368,26 @@ class MultiAgentCoordinator:
                 cell_to_inc[pt] = iid
 
         slope_grid = self.sim.env.slope_deg
+        enforce_p0 = remaining_steps is not None and (total_steps is None or total_steps > 1)
+        rem_steps_limit = float(remaining_steps) if remaining_steps is not None else float("inf")
+        burn_dur_limit = float(self.sim.config.burn_duration_steps)
+
+        def _eta_steps(unit: FirefightingUnit, pt: Tuple[int, int]) -> float:
+            dist = _euclidean_distance((unit.row, unit.col), pt)
+            return max(
+                0.0,
+                (dist - unit.operating_range_cells) / max(unit.speed_cells_per_step, 1e-6),
+            )
+
+        def _is_p0_feasible(unit: FirefightingUnit, pt: Tuple[int, int], role: str) -> bool:
+            if not enforce_p0:
+                return True
+            eta = _eta_steps(unit, pt)
+            if eta > rem_steps_limit + 1e-9:
+                return False
+            if role == "direct_attack" and eta > burn_dur_limit + 1e-9:
+                return False
+            return True
 
         def _utility_v2_3(
             unit: FirefightingUnit,
@@ -2462,11 +2485,34 @@ class MultiAgentCoordinator:
                 if int(state[old_tgt[0], old_tgt[1]]) == int(FireState.BURNING)
                 else "predictive_containment"
             )
+            if not _is_p0_feasible(u, old_tgt, old_role):
+                reserved_targets.discard(old_tgt)
+                u.assigned_target = None
+                u.assigned_role = None
+                u.assigned_reason = "rejected_unreachable_or_expired"
+                u.assigned_utility = 0.0
+                if old_role == "direct_attack" and old_tgt in cell_to_inc:
+                    covered_incidents = {
+                        cell_to_inc[x.assigned_target]
+                        for x in eligible
+                        if x.assigned_role == "direct_attack"
+                        and x.assigned_target is not None
+                        and x.assigned_target in cell_to_inc
+                    }
+                    committed_direct_count = sum(
+                        1 for x in eligible if x.assigned_role == "direct_attack" and x.assigned_target is not None
+                    )
+                continue
+
             old_util = _utility_v2_3(u, old_tgt, old_role, is_committed_target=True)
             u.assigned_utility = round(old_util, 4)
 
             pool_check = direct_pool if old_role == "direct_attack" else contain_pool
-            avail_alt = [pt for pt in pool_check if pt not in reserved_targets and pt != old_tgt]
+            avail_alt = [
+                pt
+                for pt in pool_check
+                if pt not in reserved_targets and pt != old_tgt and _is_p0_feasible(u, pt, old_role)
+            ]
             if avail_alt:
                 best_alt = max(
                     avail_alt,
@@ -2510,8 +2556,11 @@ class MultiAgentCoordinator:
                     continue
                 best_pair: Optional[Tuple[float, FirefightingUnit, Tuple[int, int]]] = None
                 for u in unassigned:
+                    feasible_inc = [pt for pt in inc_avail if _is_p0_feasible(u, pt, "direct_attack")]
+                    if not feasible_inc:
+                        continue
                     cand_pt = max(
-                        inc_avail,
+                        feasible_inc,
                         key=lambda pt: (_utility_v2_3(u, pt, "direct_attack"), -pt[0], -pt[1]),
                     )
                     cand_util = _utility_v2_3(u, cand_pt, "direct_attack")
@@ -2532,7 +2581,9 @@ class MultiAgentCoordinator:
         for u in eligible:
             if u.assigned_target is not None:
                 continue
-            avail_d = [pt for pt in direct_pool if pt not in reserved_targets]
+            avail_d = [
+                pt for pt in direct_pool if pt not in reserved_targets and _is_p0_feasible(u, pt, "direct_attack")
+            ]
             want_direct = committed_direct_count < desired_direct and len(avail_d) > 0
             if want_direct:
                 best_d, util_d, d_reason = _select_direct_target(u, avail_d, covered_incidents)
@@ -2545,7 +2596,11 @@ class MultiAgentCoordinator:
                 if best_d in cell_to_inc:
                     covered_incidents.add(cell_to_inc[best_d])
             elif gate["predictive_allowed"]:
-                avail_c = [pt for pt in contain_pool if pt not in reserved_targets]
+                avail_c = [
+                    pt
+                    for pt in contain_pool
+                    if pt not in reserved_targets and _is_p0_feasible(u, pt, "predictive_containment")
+                ]
                 if avail_c:
                     best_c = max(
                         avail_c,
@@ -2589,7 +2644,11 @@ class MultiAgentCoordinator:
                 else:
                     # No unreserved burning cells left (e.g., 1 burning cell already covered by another unit);
                     # allow surplus unit to support nearest barrier/front instead of sitting idle.
-                    avail_c = [pt for pt in contain_pool if pt not in reserved_targets]
+                    avail_c = [
+                        pt
+                        for pt in contain_pool
+                        if pt not in reserved_targets and _is_p0_feasible(u, pt, "predictive_containment")
+                    ]
                     if avail_c and has_reliable_barriers:
                         best_c = max(
                             avail_c,
@@ -2622,9 +2681,12 @@ class MultiAgentCoordinator:
                 break
             best_swap: Optional[Tuple[float, FirefightingUnit, Tuple[int, int], float, float, str]] = None
             for u in contain_candidates:
+                avail_d_u = [pt for pt in avail_d if _is_p0_feasible(u, pt, "direct_attack")]
+                if not avail_d_u:
+                    continue
                 c_tgt = u.assigned_target  # type: ignore[assignment]
                 c_util = _utility_v2_3(u, c_tgt, "predictive_containment", is_committed_target=True)
-                best_d, d_util, _ = _select_direct_target(u, avail_d, covered_incidents)
+                best_d, d_util, _ = _select_direct_target(u, avail_d_u, covered_incidents)
                 must_override = bool(gate["gate_active"] and v2_3_cfg.allow_gate_override_moving_barrier)
                 if must_override or d_util >= v2_3_cfg.backfill_direct_ratio_threshold * c_util:
                     ratio = d_util / max(c_util, 1e-6)
@@ -3365,7 +3427,14 @@ class MultiAgentCoordinator:
                     enable_penetration_check=True,
                 )
                 exec_strategy, fallback_used, fallback_reason, strategy_reason_notes, gate_info = self._assign_predictive_v2_3(
-                    active_units, state, targets_info, reserved, v2_3_cfg, persistent_plans
+                    active_units,
+                    state,
+                    targets_info,
+                    reserved,
+                    v2_3_cfg,
+                    persistent_plans,
+                    remaining_steps=num_steps - t,
+                    total_steps=num_steps,
                 )
                 barrier_plan = {
                     "active_plans": [p.to_dict() for p in persistent_plans],

@@ -3,12 +3,14 @@ import {
   BlackoutCellForecast,
   BlackoutLayerMode,
   BlackoutUnitAllocation,
+  BlackoutUnitSpec,
 } from '../../types';
 
 interface BlackoutGridPanelProps {
   cells: BlackoutCellForecast[];
   layerMode: BlackoutLayerMode;
   allocations: BlackoutUnitAllocation[];
+  units?: BlackoutUnitSpec[];
   scenarioId: string;
   checkpointStep: number;
 }
@@ -52,6 +54,7 @@ export const BlackoutGridPanel: React.FC<BlackoutGridPanelProps> = ({
   cells,
   layerMode,
   allocations,
+  units = [],
   scenarioId,
   checkpointStep,
 }) => {
@@ -81,11 +84,36 @@ export const BlackoutGridPanel: React.FC<BlackoutGridPanelProps> = ({
       ctx.fillRect(cell.col * CELL_PX, cell.row * CELL_PX, CELL_PX, CELL_PX);
     }
 
-    // Draw containment allocation targets
+    // Draw unit starting positions and dashed dispatch paths when both start and target exist
+    const unitById = new Map(units.map((u) => [u.unit_id, u]));
+    for (const u of units) {
+      const sx = u.start_col * CELL_PX + CELL_PX / 2;
+      const sy = u.start_row * CELL_PX + CELL_PX / 2;
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(sx - 3, sy - 3, 6, 6);
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 8px monospace';
+      ctx.fillText(u.unit_id, Math.min(CANVAS_PX - 16, sx + 4), Math.max(8, sy - 3));
+    }
+
     for (const alloc of allocations) {
       if (alloc.target_row === null || alloc.target_col === null) continue;
       const cx = alloc.target_col * CELL_PX + CELL_PX / 2;
       const cy = alloc.target_row * CELL_PX + CELL_PX / 2;
+      const startUnit = unitById.get(alloc.unit_id);
+      if (startUnit) {
+        const sx = startUnit.start_col * CELL_PX + CELL_PX / 2;
+        const sy = startUnit.start_row * CELL_PX + CELL_PX / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -96,7 +124,7 @@ export const BlackoutGridPanel: React.FC<BlackoutGridPanelProps> = ({
       ctx.font = 'bold 8px monospace';
       ctx.fillText(alloc.unit_id, Math.min(CANVAS_PX - 16, cx + 4), Math.max(8, cy - 3));
     }
-  }, [cells, layerMode, allocations, isUncertainty]);
+  }, [cells, layerMode, allocations, units, isUncertainty]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -121,8 +149,8 @@ export const BlackoutGridPanel: React.FC<BlackoutGridPanelProps> = ({
             64×64 Probabilistic Grid — {scenarioId} @ T={checkpointStep}
           </h3>
           <p className="text-xs text-[#94a3b8]">
-            Layer: <span className="font-mono text-[#38bdf8]">{layerMode}</span> · Green circles mark
-            assigned unit targets
+            Layer: <span className="font-mono text-[#38bdf8]">{layerMode}</span> · Blue squares =
+            unit starts, green circles = assigned targets
           </p>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-[#94a3b8]">

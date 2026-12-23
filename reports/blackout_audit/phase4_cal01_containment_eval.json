@@ -29,6 +29,8 @@
         "mean_actual_true_hits_60m": 0.0,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.0,
+        "total_runtime_seconds": 0.0008175000548362732,
+        "mean_runtime_seconds": 0.00016350001096725463,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -46,7 +48,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.00016789999790489674
           },
           {
             "checkpoint_step": 30,
@@ -64,7 +67,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.0001265000319108367
           },
           {
             "checkpoint_step": 42,
@@ -82,7 +86,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.0002142000012099743
           },
           {
             "checkpoint_step": 54,
@@ -100,7 +105,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.0001444000517949462
           },
           {
             "checkpoint_step": 66,
@@ -118,7 +124,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.00016449997201561928
           }
         ]
       },
@@ -138,6 +145,8 @@
         "mean_actual_true_hits_60m": 14.2,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.20855263157894735,
+        "total_runtime_seconds": 0.08629730006214231,
+        "mean_runtime_seconds": 0.017259460012428462,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -155,7 +164,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 6,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.625
+            "false_intervention_rate": 0.625,
+            "runtime_seconds": 0.015231500030495226
           },
           {
             "checkpoint_step": 30,
@@ -173,7 +183,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 11,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.3125
+            "false_intervention_rate": 0.3125,
+            "runtime_seconds": 0.014681600034236908
           },
           {
             "checkpoint_step": 42,
@@ -191,7 +202,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 18,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.05263157894736842
+            "false_intervention_rate": 0.05263157894736842,
+            "runtime_seconds": 0.025050399941392243
           },
           {
             "checkpoint_step": 54,
@@ -209,7 +221,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 18,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.05263157894736842
+            "false_intervention_rate": 0.05263157894736842,
+            "runtime_seconds": 0.015030200011096895
           },
           {
             "checkpoint_step": 66,
@@ -227,7 +240,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 18,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.01630360004492104
           }
         ]
       },
@@ -247,6 +261,8 @@
         "mean_actual_true_hits_60m": 14.2,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.4926655719759168,
+        "total_runtime_seconds": 0.07045919995289296,
+        "mean_runtime_seconds": 0.014091839990578591,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -264,7 +280,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 3,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.8888888888888888
+            "false_intervention_rate": 0.8888888888888888,
+            "runtime_seconds": 0.013148400001227856
           },
           {
             "checkpoint_step": 30,
@@ -282,7 +299,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 11,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.5925925925925926
+            "false_intervention_rate": 0.5925925925925926,
+            "runtime_seconds": 0.013791100005619228
           },
           {
             "checkpoint_step": 42,
@@ -300,7 +318,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 10,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.6296296296296297
+            "false_intervention_rate": 0.6296296296296297,
+            "runtime_seconds": 0.01806370005942881
           },
           {
             "checkpoint_step": 54,
@@ -318,7 +337,8 @@
             "actual_prevented_60m": 2,
             "actual_true_hits_60m": 22,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.21428571428571427
+            "false_intervention_rate": 0.21428571428571427,
+            "runtime_seconds": 0.012090199976228178
           },
           {
             "checkpoint_step": 66,
@@ -336,7 +356,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 25,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.13793103448275862
+            "false_intervention_rate": 0.13793103448275862,
+            "runtime_seconds": 0.013365799910388887
           }
         ]
       },
@@ -356,6 +377,8 @@
         "mean_actual_true_hits_60m": 13.2,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.5218292563120149,
+        "total_runtime_seconds": 0.06769889988936484,
+        "mean_runtime_seconds": 0.013539779977872968,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -373,7 +396,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 1,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.9655172413793104
+            "false_intervention_rate": 0.9655172413793104,
+            "runtime_seconds": 0.012487699976190925
           },
           {
             "checkpoint_step": 30,
@@ -391,7 +415,8 @@
             "actual_prevented_60m": 5,
             "actual_true_hits_60m": 10,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.6296296296296297
+            "false_intervention_rate": 0.6296296296296297,
+            "runtime_seconds": 0.013015500036999583
           },
           {
             "checkpoint_step": 42,
@@ -409,7 +434,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 9,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.6538461538461539
+            "false_intervention_rate": 0.6538461538461539,
+            "runtime_seconds": 0.01623839989770204
           },
           {
             "checkpoint_step": 54,
@@ -427,7 +453,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 21,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.2222222222222222
+            "false_intervention_rate": 0.2222222222222222,
+            "runtime_seconds": 0.012994699995033443
           },
           {
             "checkpoint_step": 66,
@@ -445,7 +472,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 25,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.13793103448275862
+            "false_intervention_rate": 0.13793103448275862,
+            "runtime_seconds": 0.01296259998343885
           }
         ]
       },
@@ -465,6 +493,8 @@
         "mean_actual_true_hits_60m": 13.4,
         "mean_decision_stability": 0.3023809523809524,
         "mean_false_intervention_rate": 0.5425798212005108,
+        "total_runtime_seconds": 0.11092260014265776,
+        "mean_runtime_seconds": 0.02218452002853155,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -482,7 +512,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 1,
             "decision_stability": 0.35714285714285715,
-            "false_intervention_rate": 0.9666666666666667
+            "false_intervention_rate": 0.9666666666666667,
+            "runtime_seconds": 0.01979729998856783
           },
           {
             "checkpoint_step": 30,
@@ -500,7 +531,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 8,
             "decision_stability": 0.25793650793650796,
-            "false_intervention_rate": 0.7037037037037037
+            "false_intervention_rate": 0.7037037037037037,
+            "runtime_seconds": 0.020206700079143047
           },
           {
             "checkpoint_step": 42,
@@ -518,7 +550,8 @@
             "actual_prevented_60m": 4,
             "actual_true_hits_60m": 12,
             "decision_stability": 0.25,
-            "false_intervention_rate": 0.6
+            "false_intervention_rate": 0.6,
+            "runtime_seconds": 0.03002050006762147
           },
           {
             "checkpoint_step": 54,
@@ -536,7 +569,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 21,
             "decision_stability": 0.21825396825396826,
-            "false_intervention_rate": 0.27586206896551724
+            "false_intervention_rate": 0.27586206896551724,
+            "runtime_seconds": 0.020078000030480325
           },
           {
             "checkpoint_step": 66,
@@ -554,7 +588,124 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 25,
             "decision_stability": 0.4285714285714286,
-            "false_intervention_rate": 0.16666666666666666
+            "false_intervention_rate": 0.16666666666666666,
+            "runtime_seconds": 0.020820099976845086
+          }
+        ]
+      },
+      "joint_assignment": {
+        "mean_cumulative_affected_cells": 1711.4,
+        "mean_newly_affected_30m": 179.2,
+        "mean_newly_affected_60m": 336.4,
+        "mean_containment_rate": 0.007255610899297606,
+        "mean_suppressed_cells": 27.6,
+        "mean_travel_distance_m": 16224.02984112282,
+        "mean_resource_utilisation": 0.46779661016949153,
+        "total_cooldown_violations": 0,
+        "total_allocation_conflicts": 0,
+        "mean_expected_prevented_spread": 39.74266381959571,
+        "mean_actual_prevented_30m": 0.2,
+        "mean_actual_prevented_60m": 2.2,
+        "mean_actual_true_hits_60m": 13.2,
+        "mean_decision_stability": 1.0,
+        "mean_false_intervention_rate": 0.5218292563120149,
+        "total_runtime_seconds": 0.12952390010468662,
+        "mean_runtime_seconds": 0.025904780020937324,
+        "per_checkpoint": [
+          {
+            "checkpoint_step": 18,
+            "cumulative_affected_cells": 341,
+            "newly_affected_30m_cells": 73,
+            "newly_affected_60m_cells": 171,
+            "containment_rate": 0.0029239766081871343,
+            "suppressed_cells": 29,
+            "travel_distance_m": 15903.28732683754,
+            "resource_utilisation": 0.4915254237288136,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 38.117955686768816,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 1,
+            "actual_true_hits_60m": 1,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.9655172413793104,
+            "runtime_seconds": 0.02334280009381473
+          },
+          {
+            "checkpoint_step": 30,
+            "cumulative_affected_cells": 834,
+            "newly_affected_30m_cells": 127,
+            "newly_affected_60m_cells": 270,
+            "containment_rate": 0.011848341232227487,
+            "suppressed_cells": 27,
+            "travel_distance_m": 15489.879015965429,
+            "resource_utilisation": 0.4576271186440678,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 38.866107755972976,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 5,
+            "actual_true_hits_60m": 10,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.6296296296296297,
+            "runtime_seconds": 0.024635200039483607
+          },
+          {
+            "checkpoint_step": 42,
+            "cumulative_affected_cells": 1617,
+            "newly_affected_30m_cells": 229,
+            "newly_affected_60m_cells": 412,
+            "containment_rate": 0.005535055350553505,
+            "suppressed_cells": 26,
+            "travel_distance_m": 17465.220006490235,
+            "resource_utilisation": 0.4406779661016949,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 40.86788994281889,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 3,
+            "actual_true_hits_60m": 9,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.6538461538461539,
+            "runtime_seconds": 0.03436239995062351
+          },
+          {
+            "checkpoint_step": 54,
+            "cumulative_affected_cells": 2461,
+            "newly_affected_30m_cells": 226,
+            "newly_affected_60m_cells": 421,
+            "containment_rate": 0.008460918614020952,
+            "suppressed_cells": 27,
+            "travel_distance_m": 16925.048883328825,
+            "resource_utilisation": 0.4576271186440678,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 38.63680646121545,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 1,
+            "actual_true_hits_60m": 21,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.2222222222222222,
+            "runtime_seconds": 0.02333560003899038
+          },
+          {
+            "checkpoint_step": 66,
+            "cumulative_affected_cells": 3304,
+            "newly_affected_30m_cells": 241,
+            "newly_affected_60m_cells": 408,
+            "containment_rate": 0.007509762691498949,
+            "suppressed_cells": 29,
+            "travel_distance_m": 15336.713972992073,
+            "resource_utilisation": 0.4915254237288136,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 42.22455925120245,
+            "actual_prevented_30m": 1,
+            "actual_prevented_60m": 1,
+            "actual_true_hits_60m": 25,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.13793103448275862,
+            "runtime_seconds": 0.02384789998177439
           }
         ]
       }
@@ -576,6 +727,8 @@
         "mean_actual_true_hits_60m": 0.0,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.0,
+        "total_runtime_seconds": 0.000735200010240078,
+        "mean_runtime_seconds": 0.0001470400020480156,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -593,7 +746,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.0001433000434190035
           },
           {
             "checkpoint_step": 30,
@@ -611,7 +765,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.00014320004265755415
           },
           {
             "checkpoint_step": 42,
@@ -629,7 +784,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.00017809995915740728
           },
           {
             "checkpoint_step": 54,
@@ -647,7 +803,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.00014309992548078299
           },
           {
             "checkpoint_step": 66,
@@ -665,7 +822,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 0,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.00012750003952533007
           }
         ]
       },
@@ -685,6 +843,8 @@
         "mean_actual_true_hits_60m": 11.8,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.31094017094017096,
+        "total_runtime_seconds": 0.08060219988692552,
+        "mean_runtime_seconds": 0.016120439977385104,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -702,7 +862,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 2,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.8666666666666667
+            "false_intervention_rate": 0.8666666666666667,
+            "runtime_seconds": 0.016661200090311468
           },
           {
             "checkpoint_step": 30,
@@ -720,7 +881,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 8,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.5
+            "false_intervention_rate": 0.5,
+            "runtime_seconds": 0.014929599943570793
           },
           {
             "checkpoint_step": 42,
@@ -738,7 +900,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 12,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.07692307692307693
+            "false_intervention_rate": 0.07692307692307693,
+            "runtime_seconds": 0.01969759992789477
           },
           {
             "checkpoint_step": 54,
@@ -756,7 +919,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 16,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.1111111111111111
+            "false_intervention_rate": 0.1111111111111111,
+            "runtime_seconds": 0.015303199994377792
           },
           {
             "checkpoint_step": 66,
@@ -774,7 +938,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 21,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.0
+            "false_intervention_rate": 0.0,
+            "runtime_seconds": 0.014010599930770695
           }
         ]
       },
@@ -794,6 +959,8 @@
         "mean_actual_true_hits_60m": 13.6,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.5060344827586207,
+        "total_runtime_seconds": 0.06570949999149889,
+        "mean_runtime_seconds": 0.013141899998299778,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -811,7 +978,8 @@
             "actual_prevented_60m": 4,
             "actual_true_hits_60m": 4,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.8620689655172413
+            "false_intervention_rate": 0.8620689655172413,
+            "runtime_seconds": 0.014423599932342768
           },
           {
             "checkpoint_step": 30,
@@ -829,7 +997,8 @@
             "actual_prevented_60m": 2,
             "actual_true_hits_60m": 11,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.5416666666666666
+            "false_intervention_rate": 0.5416666666666666,
+            "runtime_seconds": 0.012193200062029064
           },
           {
             "checkpoint_step": 42,
@@ -847,7 +1016,8 @@
             "actual_prevented_60m": 5,
             "actual_true_hits_60m": 12,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.5862068965517241
+            "false_intervention_rate": 0.5862068965517241,
+            "runtime_seconds": 0.01324979995843023
           },
           {
             "checkpoint_step": 54,
@@ -865,7 +1035,8 @@
             "actual_prevented_60m": 2,
             "actual_true_hits_60m": 18,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.3333333333333333
+            "false_intervention_rate": 0.3333333333333333,
+            "runtime_seconds": 0.012945299968123436
           },
           {
             "checkpoint_step": 66,
@@ -883,7 +1054,8 @@
             "actual_prevented_60m": 0,
             "actual_true_hits_60m": 23,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.20689655172413793
+            "false_intervention_rate": 0.20689655172413793,
+            "runtime_seconds": 0.01289760007057339
           }
         ]
       },
@@ -903,6 +1075,8 @@
         "mean_actual_true_hits_60m": 13.2,
         "mean_decision_stability": 1.0,
         "mean_false_intervention_rate": 0.5425413666792978,
+        "total_runtime_seconds": 0.07001110014971346,
+        "mean_runtime_seconds": 0.014002220029942692,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -920,7 +1094,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 1,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.9666666666666667
+            "false_intervention_rate": 0.9666666666666667,
+            "runtime_seconds": 0.013197500025853515
           },
           {
             "checkpoint_step": 30,
@@ -938,7 +1113,8 @@
             "actual_prevented_60m": 2,
             "actual_true_hits_60m": 7,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.7307692307692307
+            "false_intervention_rate": 0.7307692307692307,
+            "runtime_seconds": 0.01220110000576824
           },
           {
             "checkpoint_step": 42,
@@ -956,7 +1132,8 @@
             "actual_prevented_60m": 4,
             "actual_true_hits_60m": 10,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.6428571428571429
+            "false_intervention_rate": 0.6428571428571429,
+            "runtime_seconds": 0.01563260005787015
           },
           {
             "checkpoint_step": 54,
@@ -974,7 +1151,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 24,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.1724137931034483
+            "false_intervention_rate": 0.1724137931034483,
+            "runtime_seconds": 0.014777100062929094
           },
           {
             "checkpoint_step": 66,
@@ -992,7 +1170,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 24,
             "decision_stability": 1.0,
-            "false_intervention_rate": 0.2
+            "false_intervention_rate": 0.2,
+            "runtime_seconds": 0.014202799997292459
           }
         ]
       },
@@ -1012,6 +1191,8 @@
         "mean_actual_true_hits_60m": 13.4,
         "mean_decision_stability": 0.30793650793650795,
         "mean_false_intervention_rate": 0.5399880525686978,
+        "total_runtime_seconds": 0.10571519995573908,
+        "mean_runtime_seconds": 0.021143039991147815,
         "per_checkpoint": [
           {
             "checkpoint_step": 18,
@@ -1029,7 +1210,8 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 1,
             "decision_stability": 0.3611111111111111,
-            "false_intervention_rate": 0.9666666666666667
+            "false_intervention_rate": 0.9666666666666667,
+            "runtime_seconds": 0.020876099937595427
           },
           {
             "checkpoint_step": 30,
@@ -1047,7 +1229,8 @@
             "actual_prevented_60m": 3,
             "actual_true_hits_60m": 8,
             "decision_stability": 0.27380952380952384,
-            "false_intervention_rate": 0.7037037037037037
+            "false_intervention_rate": 0.7037037037037037,
+            "runtime_seconds": 0.019503199961036444
           },
           {
             "checkpoint_step": 42,
@@ -1065,7 +1248,8 @@
             "actual_prevented_60m": 5,
             "actual_true_hits_60m": 12,
             "decision_stability": 0.2261904761904762,
-            "false_intervention_rate": 0.6129032258064516
+            "false_intervention_rate": 0.6129032258064516,
+            "runtime_seconds": 0.023537800065241754
           },
           {
             "checkpoint_step": 54,
@@ -1083,7 +1267,8 @@
             "actual_prevented_60m": 2,
             "actual_true_hits_60m": 21,
             "decision_stability": 0.2579365079365079,
-            "false_intervention_rate": 0.25
+            "false_intervention_rate": 0.25,
+            "runtime_seconds": 0.021307799965143204
           },
           {
             "checkpoint_step": 66,
@@ -1101,7 +1286,124 @@
             "actual_prevented_60m": 1,
             "actual_true_hits_60m": 25,
             "decision_stability": 0.42063492063492064,
-            "false_intervention_rate": 0.16666666666666666
+            "false_intervention_rate": 0.16666666666666666,
+            "runtime_seconds": 0.020490300026722252
+          }
+        ]
+      },
+      "joint_assignment": {
+        "mean_cumulative_affected_cells": 1711.4,
+        "mean_newly_affected_30m": 179.2,
+        "mean_newly_affected_60m": 336.4,
+        "mean_containment_rate": 0.006849374085673435,
+        "mean_suppressed_cells": 28.6,
+        "mean_travel_distance_m": 16712.994369458735,
+        "mean_resource_utilisation": 0.48474576271186437,
+        "total_cooldown_violations": 0,
+        "total_allocation_conflicts": 0,
+        "mean_expected_prevented_spread": 49.88610956883918,
+        "mean_actual_prevented_30m": 0.2,
+        "mean_actual_prevented_60m": 2.2,
+        "mean_actual_true_hits_60m": 13.2,
+        "mean_decision_stability": 1.0,
+        "mean_false_intervention_rate": 0.5425413666792978,
+        "total_runtime_seconds": 0.12123729987069964,
+        "mean_runtime_seconds": 0.024247459974139927,
+        "per_checkpoint": [
+          {
+            "checkpoint_step": 18,
+            "cumulative_affected_cells": 341,
+            "newly_affected_30m_cells": 73,
+            "newly_affected_60m_cells": 171,
+            "containment_rate": 0.0029239766081871343,
+            "suppressed_cells": 30,
+            "travel_distance_m": 15995.980203153691,
+            "resource_utilisation": 0.5084745762711864,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 47.03943082067024,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 1,
+            "actual_true_hits_60m": 1,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.9666666666666667,
+            "runtime_seconds": 0.02383289998397231
+          },
+          {
+            "checkpoint_step": 30,
+            "cumulative_affected_cells": 837,
+            "newly_affected_30m_cells": 127,
+            "newly_affected_60m_cells": 273,
+            "containment_rate": 0.008293838862559242,
+            "suppressed_cells": 26,
+            "travel_distance_m": 18251.7687297454,
+            "resource_utilisation": 0.4406779661016949,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 48.47191136774628,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 2,
+            "actual_true_hits_60m": 7,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.7307692307692307,
+            "runtime_seconds": 0.02219409996178001
+          },
+          {
+            "checkpoint_step": 42,
+            "cumulative_affected_cells": 1616,
+            "newly_affected_30m_cells": 228,
+            "newly_affected_60m_cells": 411,
+            "containment_rate": 0.006150061500615006,
+            "suppressed_cells": 28,
+            "travel_distance_m": 15283.522539055739,
+            "resource_utilisation": 0.4745762711864407,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 53.64910325935416,
+            "actual_prevented_30m": 1,
+            "actual_prevented_60m": 4,
+            "actual_true_hits_60m": 10,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.6428571428571429,
+            "runtime_seconds": 0.027845000033266842
+          },
+          {
+            "checkpoint_step": 54,
+            "cumulative_affected_cells": 2458,
+            "newly_affected_30m_cells": 226,
+            "newly_affected_60m_cells": 419,
+            "containment_rate": 0.009669621273166801,
+            "suppressed_cells": 29,
+            "travel_distance_m": 17570.68418024431,
+            "resource_utilisation": 0.4915254237288136,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 46.644661141261494,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 3,
+            "actual_true_hits_60m": 24,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.1724137931034483,
+            "runtime_seconds": 0.024301799945533276
+          },
+          {
+            "checkpoint_step": 66,
+            "cumulative_affected_cells": 3305,
+            "newly_affected_30m_cells": 242,
+            "newly_affected_60m_cells": 408,
+            "containment_rate": 0.00720937218383899,
+            "suppressed_cells": 30,
+            "travel_distance_m": 16463.01619509455,
+            "resource_utilisation": 0.5084745762711864,
+            "cooldown_violations": 0,
+            "allocation_conflicts": 0,
+            "expected_prevented_spread": 53.625441255163736,
+            "actual_prevented_30m": 0,
+            "actual_prevented_60m": 1,
+            "actual_true_hits_60m": 24,
+            "decision_stability": 1.0,
+            "false_intervention_rate": 0.2,
+            "runtime_seconds": 0.023063499946147203
           }
         ]
       }

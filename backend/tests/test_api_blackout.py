@@ -120,6 +120,29 @@ class TestAPIBlackout(unittest.TestCase):
         si = data["sensor_intelligence"]
         self.assertIsNone(si["unobserved_cells"])
         self.assertIsNone(si["directly_observed_cells"])
+        self.assertIsNone(si["sensor_provenance_counts"])
+
+    def test_8_summary_includes_four_cal01_baselines_and_sensor_provenance(self) -> None:
+        st_sum, body = _asgi_request(self.app, "GET", "/blackout/summary")
+        self.assertEqual(st_sum, 200)
+        comp = body.get("cal01_baseline_comparison")
+        self.assertIsNotNone(comp)
+        rolling = comp["rolling_origin_summary"]
+        for baseline in ("persistence", "physics_spread", "historical_spread", "hybrid_probabilistic"):
+            self.assertIn(baseline, rolling)
+            for horizon in ("30m", "60m"):
+                self.assertIn("brier_score", rolling[baseline][horizon])
+                self.assertIn("pr_auc_average_precision", rolling[baseline][horizon])
+                self.assertIn("ece_10bin", rolling[baseline][horizon])
+
+        st_ck, ck = _asgi_request(self.app, "GET", "/blackout/scenario/BLIND01/checkpoint/18")
+        self.assertEqual(st_ck, 200)
+        sp = ck["sensor_intelligence"]["sensor_provenance_counts"]
+        self.assertIsNotNone(sp)
+        self.assertEqual(sum(sp.values()), 4096)
+        self.assertIn("unobserved_prior", sp)
+        for alloc in ck["containment"]["strategies"]["uncertainty_aware"]["allocations"]:
+            self.assertIn("uncertainty_penalty", alloc)
 
 
 if __name__ == "__main__":

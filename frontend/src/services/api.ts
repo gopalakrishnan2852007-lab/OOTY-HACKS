@@ -78,7 +78,7 @@ export function isValidWsUrl(raw: string): boolean {
 function getEnvDefaultConfig(): BackendConnectionConfig {
   const env = import.meta.env;
   const envMode = readEnvString(env.VITE_DATA_MODE);
-  const envBase = readEnvString(env.VITE_API_BASE_URL) || 'http://localhost:8000';
+  const envBase = readEnvString(env.VITE_API_BASE_URL) || 'http://127.0.0.1:8000';
   return {
     mode: envMode === 'live' ? 'live' : 'demo',
     baseUrl: envBase,

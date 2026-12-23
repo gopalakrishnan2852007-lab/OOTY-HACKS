@@ -1,6 +1,6 @@
 {
   "pipeline": "FIRELINE AI - THE BLACKOUT Phase 6 Offline Pipeline",
-  "git_commit": "ba54afc83eca076048044b171f0cdfb474ce2d39",
+  "git_commit": "251de86b632330f1d463a8c01938b9f6830d103d",
   "seed": 42,
   "archive_path": "scratch\\blackout_dataset\\PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip",
   "archive_sha256": "ECC1ED79B0552878BA48B84152E3237C7B8B811C6AA6060655DC225BC7123E08",
@@ -51,33 +51,33 @@
   },
   "per_scenario_runtime": {
     "CAL01": {
-      "scenario_wall_seconds": 99.9865,
+      "scenario_wall_seconds": 77.2929,
       "per_checkpoint_seconds": {
-        "18": 18.3203,
-        "30": 20.883,
-        "42": 22.7061,
-        "54": 18.7892,
-        "66": 17.6222
+        "18": 11.3266,
+        "30": 12.614,
+        "42": 15.9037,
+        "54": 15.9404,
+        "66": 20.0867
       }
     },
     "BLIND01": {
-      "scenario_wall_seconds": 59.0497,
+      "scenario_wall_seconds": 52.5011,
       "per_checkpoint_seconds": {
-        "18": 10.5193,
-        "30": 10.361,
-        "42": 11.8258,
-        "54": 12.7543,
-        "66": 12.1672
+        "18": 10.0386,
+        "30": 10.0202,
+        "42": 10.3657,
+        "54": 9.9354,
+        "66": 10.7464
       }
     },
     "BLIND02": {
-      "scenario_wall_seconds": 50.5149,
+      "scenario_wall_seconds": 50.3387,
       "per_checkpoint_seconds": {
-        "18": 9.0186,
-        "30": 8.888,
-        "42": 9.7546,
-        "54": 10.1778,
-        "66": 11.2139
+        "18": 9.6801,
+        "30": 8.9895,
+        "42": 9.4858,
+        "54": 10.1251,
+        "66": 10.6652
       }
     }
   },
@@ -89,6 +89,6 @@
     "BLIND02_forecasts.csv": "d6932a84032ff353293f4323eca6225ae101b350f6f5194570ef2ad8aaf9ba97",
     "BLIND02_containment.json": "7a8b4f30a80f6224da781c21b8724a785866c9c7a5312503d602402e45951948",
     "CAL01_evaluation_metrics.json": "9dd0f40f82db3fd2e64cab4a7905c11731753b8a28bda42735bcc2182f08990b",
-    "offline_pipeline_report.json": "61fc2edd1bf240631b75f4ba765ea469530ae26c6fca49633eea79b07413eefe"
+    "offline_pipeline_report.json": "db18f4ced4ebe456615cb9af96cd7c11e46c285bb6746c8b3dfd4c5f029a4fee"
   }
 }
